@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lab Maya Termodinamika | Proses Termodinamika</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600;700&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg-deep: #060D1A;
+    --bg-panel: #0D1E35;
+    --bg-card: #112540;
+    --navy: #0A1628;
+    --blue: #1A4A8A;
+    --aqua: #00D4FF;
+    --aqua-dim: rgba(0,212,255,0.15);
+    --amber: #FFB347;
+    --amber-dim: rgba(255,179,71,0.15);
+    --green: #00FF88;
+    --green-dim: rgba(0,255,136,0.15);
+    --orange: #FF6B35;
+    --orange-dim: rgba(255,107,53,0.15);
+    --purple: #C084FC;
+    --purple-dim: rgba(192,132,252,0.15);
+    --white: #E8F4FD;
+    --muted: #6B8FAD;
+    --border: rgba(0,212,255,0.2);
+    --font-display: 'Orbitron', monospace;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  html, body { width:100%; height:100%; overflow:hidden; background:var(--bg-deep); color:var(--white); font-family:var(--font-body); }
+
+  #app { width:100vw; height:100vh; display:flex; flex-direction:column; background:linear-gradient(135deg,#060D1A 0%,#0A1628 50%,#0D1E35 100%); }
+
+  /* ── SPLASH ── */
+  #splash {
+    position:fixed; inset:0; z-index:9999;
+    display:flex; align-items:center; justify-content:center; flex-direction:column;
+    background:linear-gradient(160deg,#001A4A 0%,#003370 30%,#005599 65%,#0088AA 100%);
+    transition:opacity 0.6s ease, transform 0.6s ease;
+  }
+  #splash.hiding { opacity:0; transform:scale(1.04); pointer-events:none; }
+  .splash-bg-glow { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .splash-orb { position:absolute; border-radius:50%; filter:blur(60px); opacity:0.35; animation:orbFloat 6s ease-in-out infinite alternate; }
+  .splash-orb-1 { width:400px; height:400px; background:#0088FF; top:-100px; left:-80px; }
+  .splash-orb-2 { width:300px; height:300px; background:#00D4FF; bottom:-80px; right:-60px; animation-delay:-3s; }
+  .splash-orb-3 { width:200px; height:200px; background:#FF6B35; top:40%; left:55%; animation-delay:-1.5s; }
+  @keyframes orbFloat { from{transform:translate(0,0) scale(1)} to{transform:translate(20px,20px) scale(1.1)} }
+  .splash-particles { position:absolute; inset:0; pointer-events:none; overflow:hidden; }
+  .sp { position:absolute; border-radius:50%; animation:spFloat linear infinite; }
+  @keyframes spFloat { 0%{transform:translateY(100vh) scale(0);opacity:0} 10%{opacity:1} 90%{opacity:1} 100%{transform:translateY(-20vh) scale(1.5);opacity:0} }
+
+  .splash-content { position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:0; }
+  .splash-icon-wrap { width:200px; height:200px; position:relative; animation:splashPop 0.9s cubic-bezier(0.34,1.56,0.64,1) both; margin-bottom:18px;
+    border-radius:40px; overflow:hidden;
+    box-shadow:0 0 60px rgba(0,212,255,0.45), 0 0 120px rgba(0,136,255,0.2), 0 20px 60px rgba(0,0,0,0.5);
+    animation:splashPop 0.9s cubic-bezier(0.34,1.56,0.64,1) both, iconFloat 4s 1s ease-in-out infinite alternate;
+  }
+  @keyframes iconFloat { from{transform:translateY(0) scale(1);box-shadow:0 0 60px rgba(0,212,255,0.45),0 20px 60px rgba(0,0,0,0.5)} to{transform:translateY(-8px) scale(1.02);box-shadow:0 0 80px rgba(0,212,255,0.65),0 30px 80px rgba(0,0,0,0.4)} }
+  @keyframes splashPop { from{transform:scale(0.3) rotate(-10deg);opacity:0} to{transform:scale(1) rotate(0deg);opacity:1} }
+
+  .splash-title { display:none; }
+  .splash-title span { color:var(--aqua); }
+  .splash-tagline { font-family:var(--font-body); font-size:12px; color:rgba(255,255,255,0.65); letter-spacing:3px; text-transform:uppercase; margin-bottom:36px; animation:fadeUp 0.8s 0.4s both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+
+  .splash-progress-wrap { width:280px; margin-bottom:10px; animation:fadeUp 0.8s 0.5s both; }
+  .splash-progress-track { height:4px; background:rgba(255,255,255,0.2); border-radius:2px; overflow:hidden; margin-bottom:8px; }
+  .splash-progress-fill { height:100%; width:0%; background:linear-gradient(90deg,#00A0CC,#00D4FF,#00A0CC); border-radius:2px; transition:width 0.1s linear; box-shadow:0 0 10px rgba(0,212,255,0.6); }
+  .splash-progress-label { font-family:var(--font-display); font-size:9px; color:rgba(255,255,255,0.55); letter-spacing:2px; }
+  .splash-progress-pct { font-family:var(--font-display); font-size:11px; color:var(--aqua); font-weight:700; }
+
+  #btnMulai {
+    display:none; padding:14px 48px; border:none; border-radius:50px;
+    background:linear-gradient(135deg,rgba(0,212,255,0.9),rgba(0,170,200,0.95));
+    color:#001A28; font-family:var(--font-display); font-size:13px; font-weight:900; letter-spacing:2px;
+    cursor:pointer; margin-top:10px;
+    box-shadow:0 8px 30px rgba(0,0,0,0.3), 0 0 20px rgba(0,212,255,0.4);
+    transition:transform 0.15s, box-shadow 0.15s; text-transform:uppercase;
+  }
+  #btnMulai:hover { transform:translateY(-3px) scale(1.04); box-shadow:0 14px 40px rgba(0,0,0,0.4),0 0 30px rgba(0,212,255,0.6); }
+  #btnMulai:active { transform:scale(0.97); }
+
+  /* ── HEADER ── */
+  #header { display:flex; align-items:center; justify-content:space-between; padding:0 24px; height:56px; min-height:56px; background:rgba(10,22,40,0.95); border-bottom:1px solid var(--border); backdrop-filter:blur(10px); z-index:100; }
+  .header-left { display:flex; align-items:center; gap:12px; }
+  .lab-icon { width:36px; height:36px; background:linear-gradient(135deg,var(--aqua),#0088AA); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px; }
+  .lab-title { font-family:var(--font-display); font-size:13px; font-weight:700; color:var(--aqua); letter-spacing:1px; text-transform:uppercase; }
+  .lab-subtitle { font-size:11px; color:var(--muted); letter-spacing:0.5px; }
+  .header-badge { font-size:10px; padding:3px 10px; border:1px solid var(--amber); border-radius:20px; color:var(--amber); font-family:var(--font-display); letter-spacing:1px; }
+  .sim-live { display:flex; align-items:center; gap:8px; font-size:11px; color:var(--muted); }
+  .live-dot { width:7px; height:7px; border-radius:50%; background:var(--green); animation:livePulse 2s infinite; }
+  @keyframes livePulse { 0%,100%{opacity:1;box-shadow:0 0 4px var(--green)} 50%{opacity:0.4;box-shadow:none} }
+
+  /* ── TABS ── */
+  #tabs { display:flex; align-items:center; gap:2px; padding:0 24px; height:44px; min-height:44px; background:rgba(13,30,53,0.9); border-bottom:1px solid var(--border); }
+  .tab-btn { padding:8px 20px; border:none; background:transparent; cursor:pointer; font-family:var(--font-body); font-size:13px; font-weight:500; color:var(--muted); border-radius:6px 6px 0 0; transition:all 0.2s; position:relative; display:flex; align-items:center; gap:7px; letter-spacing:0.3px; }
+  .tab-btn:hover { color:var(--white); background:var(--aqua-dim); }
+  .tab-btn.active { color:var(--aqua); background:linear-gradient(180deg,rgba(0,212,255,0.12) 0%,transparent 100%); }
+  .tab-btn.active::after { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--aqua); border-radius:2px 2px 0 0; }
+  .tab-icon { font-size:15px; }
+
+  /* ── CONTENT ── */
+  #content { flex:1; overflow:hidden; position:relative; }
+  .tab-panel { display:none; width:100%; height:100%; }
+  .tab-panel.active { display:flex; }
+
+  /* ══ PANDUAN ══ */
+  #panel-panduan { flex-direction:row; overflow:hidden; }
+  .panduan-sidebar { width:200px; min-width:200px; background:var(--bg-panel); border-right:1px solid var(--border); padding:16px 0; display:flex; flex-direction:column; gap:4px; }
+  .sidebar-label { font-size:10px; color:var(--muted); padding:0 16px 8px; letter-spacing:1px; text-transform:uppercase; font-weight:600; }
+  .sidebar-item { padding:9px 16px; cursor:pointer; font-size:12.5px; color:var(--muted); border-left:3px solid transparent; transition:all 0.2s; display:flex; align-items:center; gap:8px; }
+  .sidebar-item:hover { color:var(--white); background:var(--aqua-dim); }
+  .sidebar-item.active { color:var(--aqua); border-left-color:var(--aqua); background:var(--aqua-dim); }
+  .panduan-main { flex:1; overflow-y:auto; padding:16px 26px; scrollbar-width:thin; scrollbar-color:var(--blue) transparent; }
+  .panduan-main::-webkit-scrollbar { width:4px; }
+  .panduan-main::-webkit-scrollbar-thumb { background:var(--blue); border-radius:2px; }
+  .panduan-section { display:none; }
+  .panduan-section.active { display:block; }
+
+  .section-header { display:flex; align-items:center; gap:12px; margin-bottom:8px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+  .section-num { width:34px; height:34px; border-radius:50%; background:linear-gradient(135deg,var(--aqua),#0088AA); display:flex; align-items:center; justify-content:center; font-family:var(--font-display); font-size:14px; font-weight:700; color:var(--bg-deep); flex-shrink:0; }
+  .section-title { font-family:var(--font-display); font-size:15px; color:var(--aqua); letter-spacing:0.5px; }
+  .section-sub { font-size:11px; color:var(--muted); }
+
+  .content-card { background:var(--bg-card); border:1px solid var(--border); border-radius:10px; padding:8px 14px; margin-bottom:6px; }
+  .content-card h3 { font-size:13px; font-weight:600; color:var(--amber); margin-bottom:7px; display:flex; align-items:center; gap:7px; }
+  .content-card p { font-size:12.5px; line-height:1.65; color:#C0D8EE; }
+  .content-card ul { padding-left:18px; }
+  .content-card li { font-size:12.5px; line-height:1.7; color:#C0D8EE; }
+
+  .formula-box { background:linear-gradient(135deg,rgba(0,212,255,0.08),rgba(0,136,170,0.05)); border:1px solid var(--aqua); border-radius:8px; padding:7px 14px; text-align:center; margin:6px 0; }
+  .formula { font-family:var(--font-display); font-size:18px; color:var(--aqua); font-weight:700; letter-spacing:2px; }
+  .formula-note { font-size:11px; color:var(--muted); margin-top:5px; }
+
+  .proses-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:8px; }
+  .proses-card { border-radius:10px; padding:9px 12px; border:1px solid; position:relative; overflow:hidden; }
+  .proses-card.iso   { background:rgba(255,107,53,0.08); border-color:rgba(255,107,53,0.3); }
+  .proses-card.isobar { background:rgba(0,255,136,0.08); border-color:rgba(0,255,136,0.3); }
+  .proses-card.isokhor { background:rgba(0,212,255,0.08); border-color:rgba(0,212,255,0.3); }
+  .proses-card.adiabat { background:rgba(192,132,252,0.08); border-color:rgba(192,132,252,0.3); }
+  .proses-badge { font-family:var(--font-display); font-size:8px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; margin-bottom:6px; }
+  .proses-card.iso   .proses-badge { color:var(--orange); }
+  .proses-card.isobar .proses-badge { color:var(--green); }
+  .proses-card.isokhor .proses-badge { color:var(--aqua); }
+  .proses-card.adiabat .proses-badge { color:var(--purple); }
+  .proses-card h4 { font-size:12.5px; font-weight:600; color:var(--white); margin-bottom:5px; }
+  .proses-card p { font-size:11.5px; color:var(--muted); line-height:1.55; }
+  .proses-formula { font-family:var(--font-display); font-size:11px; margin-top:6px; }
+  .proses-card.iso   .proses-formula { color:var(--orange); }
+  .proses-card.isobar .proses-formula { color:var(--green); }
+  .proses-card.isokhor .proses-formula { color:var(--aqua); }
+  .proses-card.adiabat .proses-formula { color:var(--purple); }
+
+  .prosedur-step { display:flex; gap:14px; margin-bottom:14px; align-items:flex-start; }
+  .step-num { width:28px; height:28px; border-radius:50%; flex-shrink:0; background:var(--amber-dim); border:1px solid var(--amber); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--amber); font-family:var(--font-display); }
+  .step-text { font-size:12.5px; line-height:1.7; color:#C0D8EE; padding-top:4px; }
+  .step-text strong { color:var(--white); }
+
+  .welcome-hero { position:relative; text-align:center; padding:18px 24px 16px; background:linear-gradient(160deg,rgba(0,212,255,0.06) 0%,rgba(10,22,40,0) 60%); border-radius:12px; border:1px solid rgba(0,212,255,0.12); margin-bottom:12px; overflow:hidden; }
+  .welcome-glow-ring { position:absolute; top:-60px; left:50%; transform:translateX(-50%); width:200px; height:200px; border-radius:50%; background:radial-gradient(circle,rgba(0,212,255,0.08) 0%,transparent 70%); pointer-events:none; }
+  .welcome-icon-wrap { font-size:32px; line-height:1; margin-bottom:6px; filter:drop-shadow(0 0 14px rgba(0,212,255,0.5)); animation:welcomePulse 3s ease-in-out infinite; }
+  @keyframes welcomePulse { 0%,100%{filter:drop-shadow(0 0 14px rgba(0,212,255,0.5));transform:scale(1)} 50%{filter:drop-shadow(0 0 24px rgba(0,212,255,0.8));transform:scale(1.05)} }
+  .welcome-badge-pill { display:inline-block; font-size:9.5px; letter-spacing:1.2px; text-transform:uppercase; color:var(--aqua); opacity:0.7; border:1px solid rgba(0,212,255,0.25); border-radius:20px; padding:3px 11px; margin-bottom:7px; font-family:var(--font-display); }
+  .welcome-title { font-family:var(--font-display); font-size:17px; font-weight:700; line-height:1.35; color:var(--white); margin-bottom:8px; }
+  .welcome-title-accent { color:var(--aqua); }
+  .welcome-text { max-width:680px; margin:0 auto 8px; line-height:1.6; font-size:12px; color:var(--muted); text-align:center; }
+  .welcome-question { font-style:italic; color:var(--aqua); font-weight:500; }
+
+  .welcome-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:8px; }
+  .wcard { border-radius:10px; padding:8px 12px; border:1px solid; display:flex; flex-direction:column; gap:4px; position:relative; overflow:hidden; }
+  .wcard::before { content:''; position:absolute; top:-30px; right:-20px; width:80px; height:80px; border-radius:50%; opacity:0.07; pointer-events:none; }
+  .wcard-blue  { background:rgba(0,212,255,0.06);  border-color:rgba(0,212,255,0.22); }
+  .wcard-amber { background:rgba(255,179,71,0.06); border-color:rgba(255,179,71,0.22); }
+  .wcard-green { background:rgba(0,255,136,0.06);  border-color:rgba(0,255,136,0.22); }
+  .wcard-blue::before  { background:var(--aqua); }
+  .wcard-amber::before { background:var(--amber); }
+  .wcard-green::before { background:var(--green); }
+  .wcard-icon  { font-size:22px; }
+  .wcard-label { font-size:8.5px; letter-spacing:1.5px; text-transform:uppercase; font-family:var(--font-display); font-weight:700; }
+  .wcard-blue  .wcard-label { color:var(--aqua); }
+  .wcard-amber .wcard-label { color:var(--amber); }
+  .wcard-green .wcard-label { color:var(--green); }
+  .wcard-title { font-size:12.5px; font-weight:600; color:var(--white); border-bottom:1px solid rgba(255,255,255,0.07); padding-bottom:5px; }
+  .wcard-list { list-style:none; display:flex; flex-direction:column; gap:4px; }
+  .wcard-list li { font-size:11.5px; color:var(--muted); line-height:1.4; padding-left:13px; position:relative; }
+  .wcard-list li::before { content:'›'; position:absolute; left:0; font-weight:700; }
+  .wcard-blue  .wcard-list li::before { color:var(--aqua); }
+  .wcard-amber .wcard-list li::before { color:var(--amber); }
+  .wcard-green .wcard-list li::before { color:var(--green); }
+
+  .welcome-cta-wrap { background:linear-gradient(135deg,rgba(0,212,255,0.06),rgba(255,179,71,0.04)); border:1px solid rgba(0,212,255,0.18); border-radius:10px; padding:8px 16px; text-align:center; }
+  .welcome-cta-label { font-family:var(--font-display); font-size:12px; font-weight:700; color:var(--white); margin-bottom:5px; letter-spacing:0.5px; }
+  .welcome-cta-label::before { content:'— '; color:var(--aqua); }
+  .welcome-cta-label::after  { content:' —'; color:var(--aqua); }
+  .welcome-cta-sub { font-size:11.5px; color:var(--muted); margin-bottom:10px; line-height:1.5; }
+  .welcome-cta-btns { display:flex; gap:10px; justify-content:center; }
+  .wcta-btn { padding:9px 22px; border-radius:7px; font-size:12.5px; font-weight:600; cursor:pointer; border:none; font-family:var(--font-body); transition:transform 0.15s,box-shadow 0.15s; }
+  .wcta-btn:hover { transform:translateY(-2px); }
+  .wcta-primary { background:linear-gradient(135deg,var(--aqua),#0088AA); color:#060D1A; box-shadow:0 4px 14px rgba(0,212,255,0.3); }
+  .wcta-secondary { background:rgba(255,179,71,0.1); color:var(--amber); border:1px solid rgba(255,179,71,0.4); }
+
+  /* ══ AKTIVITAS ══ */
+  #panel-aktivitas { flex-direction:row; }
+  .sim-controls { width:280px; min-width:280px; background:var(--bg-panel); border-right:1px solid var(--border); display:flex; flex-direction:column; overflow:hidden; transition:width 0.3s,min-width 0.3s; }
+  .sim-controls.collapsed { width:42px; min-width:42px; }
+  .sim-controls.collapsed .ctrl-scroll { display:none; }
+  .sim-controls.collapsed .ctrl-header { writing-mode:vertical-rl; text-orientation:mixed; justify-content:flex-start; padding:14px 10px; gap:0; font-size:10px; letter-spacing:2px; flex-direction:column; align-items:center; }
+  .sim-controls.collapsed .ctrl-collapse-btn { margin-left:0; margin-top:8px; writing-mode:horizontal-tb; font-size:9px; padding:3px 5px; }
+
+  .ctrl-header { padding:14px 18px; border-bottom:1px solid var(--border); font-family:var(--font-display); font-size:11px; color:var(--aqua); letter-spacing:1px; text-transform:uppercase; display:flex; align-items:center; gap:8px; }
+  .ctrl-scroll { flex:1; overflow-y:auto; padding:14px 18px; scrollbar-width:thin; scrollbar-color:var(--blue) transparent; display:flex; flex-direction:column; gap:14px; }
+  .ctrl-scroll::-webkit-scrollbar { width:3px; }
+  .ctrl-scroll::-webkit-scrollbar-thumb { background:var(--blue); }
+  .ctrl-label { font-size:11px; color:var(--muted); margin-bottom:10px; letter-spacing:0.5px; text-transform:uppercase; font-weight:600; }
+  .ctrl-collapse-btn { margin-left:auto; background:rgba(0,212,255,0.12); border:1px solid rgba(0,212,255,0.3); color:var(--aqua); font-size:10px; padding:3px 7px; border-radius:4px; cursor:pointer; transition:all 0.2s; font-family:var(--font-body); line-height:1; }
+  .ctrl-collapse-btn:hover { background:rgba(0,212,255,0.25); }
+  .divider { height:1px; background:var(--border); }
+
+  .process-grid { display:grid; grid-template-columns:1fr 1fr; gap:7px; }
+  .proc-btn { padding:8px 6px; border:1px solid var(--border); background:transparent; border-radius:7px; cursor:pointer; font-size:11px; color:var(--muted); text-align:center; transition:all 0.2s; line-height:1.4; }
+  .proc-btn:hover { border-color:var(--aqua); color:var(--aqua); background:var(--aqua-dim); }
+  .proc-btn.active-iso   { border-color:var(--orange);  color:var(--orange);  background:var(--orange-dim); font-weight:600; }
+  .proc-btn.active-isobar{ border-color:var(--green);   color:var(--green);   background:var(--green-dim); font-weight:600; }
+  .proc-btn.active-isokhor{ border-color:var(--aqua);   color:var(--aqua);    background:var(--aqua-dim); font-weight:600; }
+  .proc-btn.active-adiabat{ border-color:var(--purple); color:var(--purple);  background:var(--purple-dim); font-weight:600; }
+  .proc-name { font-weight:600; display:block; }
+  .proc-const { font-size:9.5px; color:var(--muted); font-family:var(--font-display); }
+
+  .ctrl-row { display:flex; align-items:center; gap:10px; margin-bottom:10px; }
+  .ctrl-row label { font-size:12px; color:var(--white); flex:1; }
+  .ctrl-val { font-family:var(--font-display); font-size:12px; color:var(--aqua); width:70px; text-align:right; }
+  input[type=range] { -webkit-appearance:none; width:100%; height:4px; background:var(--blue); border-radius:2px; outline:none; margin:4px 0; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; border-radius:50%; background:var(--aqua); cursor:pointer; box-shadow:0 0 8px rgba(0,212,255,0.6); }
+
+  .data-display { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:12px; }
+  .data-row { display:flex; justify-content:space-between; align-items:center; padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.05); }
+  .data-row:last-child { border-bottom:none; }
+  .data-key { font-size:11px; color:var(--muted); }
+  .data-val { font-family:var(--font-display); font-size:12px; color:var(--green); font-weight:700; }
+  .data-val.orange { color:var(--orange); }
+  .data-val.purple { color:var(--purple); }
+  .data-val.cyan { color:var(--aqua); }
+  .data-val.amber { color:var(--amber); }
+
+  .btn-row { display:flex; gap:8px; }
+  .btn-sim { flex:1; padding:10px 8px; border-radius:8px; border:none; cursor:pointer; font-size:12px; font-weight:600; display:flex; align-items:center; justify-content:center; gap:6px; transition:all 0.2s; font-family:var(--font-body); }
+  .btn-start { background:linear-gradient(135deg,#00A040,#00CC55); color:#001A0A; }
+  .btn-start:hover { filter:brightness(1.15); transform:translateY(-1px); }
+  .btn-reset { background:linear-gradient(135deg,#8A3A1A,#CC5520); color:#FFF0E0; }
+  .btn-reset:hover { filter:brightness(1.15); transform:translateY(-1px); }
+  .btn-pause { background:linear-gradient(135deg,#1A4A8A,#2266CC); color:#E0F0FF; }
+  .btn-pause:hover { filter:brightness(1.15); transform:translateY(-1px); }
+  .btn-save { background:linear-gradient(135deg,#5A1A8A,#8833CC); color:#F0E0FF; }
+  .btn-save:hover { filter:brightness(1.15); transform:translateY(-1px); }
+
+  .proses-info-box { border-radius:8px; padding:10px 12px; border:1px solid; font-size:11px; }
+  .proses-info-box .pib-title { font-family:var(--font-display); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; margin-bottom:4px; }
+  .proses-info-box .pib-desc { color:#C0D8EE; line-height:1.5; }
+
+  /* Sim main */
+  .sim-main { flex:1; display:flex; flex-direction:column; overflow:hidden; }
+  .sim-canvas-area { flex:1; display:flex; overflow:hidden; min-height:0; }
+  .sim-bottom-strip { border-top:1px solid var(--border); background:rgba(13,30,53,0.97); flex-shrink:0; }
+  .sim-action-row { display:flex; gap:8px; padding:8px 14px; border-bottom:1px solid var(--border); }
+  .sim-action-row .btn-sim { flex:1; }
+  .sim-table-row { padding:8px 14px 10px; }
+  .canvas-column { flex:1; display:flex; flex-direction:column; padding:12px; gap:12px; overflow:hidden; }
+  .canvas-header { font-family:var(--font-display); font-size:9px; color:var(--muted); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:4px; }
+  canvas { border-radius:8px; background:#060D1A; border:1px solid var(--border); display:block; }
+  .piston-wrap { flex:1; display:flex; flex-direction:column; }
+
+  /* Graph tabs inside sim */
+  .view-tabs { display:flex; gap:4px; padding:8px 12px; border-bottom:1px solid var(--border); background:rgba(13,30,53,0.97); flex-shrink:0; }
+  .view-tab { padding:5px 12px; border:none; background:transparent; color:var(--muted); font-size:11px; cursor:pointer; border-radius:4px; transition:all 0.2s; }
+  .view-tab.active { background:var(--aqua-dim); color:var(--aqua); }
+  .view-tab:hover:not(.active) { color:var(--white); background:rgba(255,255,255,0.05); }
+
+  /* LKPD panel */
+  /* lkpd-panel digantikan lkpd-bottom */
+  .lkpd-header { padding:14px 18px; border-bottom:1px solid var(--border); background:linear-gradient(135deg,rgba(192,132,252,0.08),rgba(13,30,53,0)); flex-shrink:0; }
+  .lkpd-header-title { font-family:var(--font-display); font-size:11px; color:var(--purple); letter-spacing:1px; text-transform:uppercase; }
+  .lkpd-header-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+  .lkpd-scroll { flex:1; overflow-y:auto; padding:14px 16px; scrollbar-width:thin; scrollbar-color:var(--blue) transparent; display:flex; flex-direction:column; gap:10px; }
+  .lkpd-scroll::-webkit-scrollbar { width:3px; }
+  .lkpd-scroll::-webkit-scrollbar-thumb { background:var(--blue); }
+  .lkpd-section-label { font-size:9.5px; font-weight:700; color:var(--purple); letter-spacing:1px; text-transform:uppercase; margin-top:4px; }
+  .lkpd-identity { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .lkpd-field label { font-size:10px; color:var(--muted); display:block; margin-bottom:3px; }
+  .lkpd-input-sm { width:100%; background:rgba(6,13,26,0.8); border:1px solid rgba(0,212,255,0.2); border-radius:6px; color:var(--white); font-size:12px; padding:6px 8px; outline:none; font-family:var(--font-body); transition:border-color 0.2s; }
+  .lkpd-input-sm:focus { border-color:var(--aqua); }
+  .lkpd-table { width:100%; border-collapse:collapse; font-size:10px; }
+  .lkpd-table th { background:rgba(0,212,255,0.08); color:var(--aqua); padding:5px 4px; text-align:center; font-family:var(--font-display); font-size:8px; letter-spacing:0.5px; border:1px solid var(--border); }
+  .lkpd-table td { padding:4px; border:1px solid rgba(255,255,255,0.05); text-align:center; }
+  .lkpd-table-input { background:transparent; border:none; color:var(--aqua); font-family:var(--font-display); font-size:10px; width:100%; outline:none; text-align:center; }
+  .lkpd-table-input::placeholder { color:var(--muted); }
+  .lkpd-proc-label { font-size:9px; font-weight:700; }
+  .lkpd-question { background:var(--bg-card); border:1px solid var(--border); border-radius:8px; padding:10px 12px; }
+  .lkpd-q-label { font-family:var(--font-display); font-size:8px; color:var(--purple); letter-spacing:1px; text-transform:uppercase; margin-bottom:5px; }
+  .lkpd-q-text { font-size:11.5px; color:#C0D8EE; line-height:1.6; margin-bottom:7px; }
+  .lkpd-textarea { width:100%; min-height:60px; background:rgba(6,13,26,0.8); border:1px solid rgba(0,212,255,0.2); border-radius:6px; color:var(--white); font-family:var(--font-body); font-size:11px; padding:8px; resize:vertical; outline:none; transition:border-color 0.2s; scrollbar-width:thin; }
+  .lkpd-textarea:focus { border-color:var(--purple); box-shadow:0 0 0 2px rgba(192,132,252,0.15); }
+  .lkpd-textarea::placeholder { color:var(--muted); font-style:italic; font-size:10.5px; }
+
+  /* ══ REFLEKSI ══ */
+  #panel-refleksi { flex-direction:column; overflow:hidden; background:radial-gradient(ellipse at 10% 20%,rgba(0,212,255,0.05) 0%,transparent 50%), radial-gradient(ellipse at 90% 80%,rgba(0,255,136,0.04) 0%,transparent 50%); }
+  .ref-header { display:flex; align-items:center; gap:14px; padding:14px 24px; background:linear-gradient(135deg,rgba(0,212,255,0.07),rgba(0,255,136,0.04)); border-bottom:1px solid var(--border); flex-shrink:0; }
+  .ref-header-icon { font-size:28px; filter:drop-shadow(0 0 10px rgba(0,212,255,0.5)); }
+  .ref-header-title { font-family:var(--font-display); font-size:13px; color:var(--aqua); letter-spacing:1px; text-transform:uppercase; }
+  .ref-header-sub { font-size:11px; color:var(--muted); margin-top:2px; line-height:1.5; }
+  .ref-header-badge { font-size:9px; padding:3px 10px; border:1px solid rgba(0,255,136,0.35); border-radius:20px; color:var(--green); background:rgba(0,255,136,0.07); font-family:var(--font-display); letter-spacing:0.5px; white-space:nowrap; }
+  .refleksi-wrap { flex:1; overflow-y:auto; padding:16px 24px 12px; scrollbar-width:thin; scrollbar-color:var(--blue) transparent; display:flex; flex-direction:column; gap:12px; }
+  .refleksi-wrap::-webkit-scrollbar { width:4px; }
+  .refleksi-wrap::-webkit-scrollbar-thumb { background:var(--blue); border-radius:2px; }
+
+  .ref-identity { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:14px 18px; }
+  .ref-identity-title { font-family:var(--font-display); font-size:10px; color:var(--aqua); letter-spacing:1px; text-transform:uppercase; margin-bottom:10px; }
+  .ref-identity-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .ref-field label { font-size:10px; color:var(--muted); display:block; margin-bottom:3px; }
+  .ref-input { width:100%; background:rgba(6,13,26,0.8); border:1px solid rgba(0,212,255,0.2); border-radius:6px; color:var(--white); font-size:12px; padding:7px 10px; outline:none; font-family:var(--font-body); transition:border-color 0.2s; }
+  .ref-input:focus { border-color:var(--aqua); }
+
+  .ref-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:14px 18px 14px 22px; display:flex; flex-direction:column; gap:8px; position:relative; overflow:hidden; flex-shrink:0; }
+  .ref-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:4px; border-radius:12px 0 0 12px; }
+  .ref-card:nth-child(1)::before { background:var(--aqua); }
+  .ref-card:nth-child(2)::before { background:var(--amber); }
+  .ref-card:nth-child(3)::before { background:var(--green); }
+  .ref-card:nth-child(4)::before { background:var(--purple); }
+  .ref-card:nth-child(5)::before { background:var(--orange); }
+  .ref-card:nth-child(6)::before { background:var(--aqua); }
+  .ref-q-num { display:inline-flex; align-items:center; gap:8px; font-family:var(--font-display); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; font-weight:700; }
+  .ref-card:nth-child(1) .ref-q-num { color:var(--aqua); }
+  .ref-card:nth-child(2) .ref-q-num { color:var(--amber); }
+  .ref-card:nth-child(3) .ref-q-num { color:var(--green); }
+  .ref-card:nth-child(4) .ref-q-num { color:var(--purple); }
+  .ref-card:nth-child(5) .ref-q-num { color:var(--orange); }
+  .ref-card:nth-child(6) .ref-q-num { color:var(--aqua); }
+  .ref-q-badge { font-size:9px; padding:2px 8px; border-radius:10px; font-weight:600; }
+  .ref-card:nth-child(1) .ref-q-badge { background:rgba(0,212,255,0.12);  color:var(--aqua); }
+  .ref-card:nth-child(2) .ref-q-badge { background:rgba(255,179,71,0.12); color:var(--amber); }
+  .ref-card:nth-child(3) .ref-q-badge { background:rgba(0,255,136,0.12);  color:var(--green); }
+  .ref-card:nth-child(4) .ref-q-badge { background:rgba(192,132,252,0.12); color:var(--purple); }
+  .ref-card:nth-child(5) .ref-q-badge { background:rgba(255,107,53,0.12); color:var(--orange); }
+  .ref-card:nth-child(6) .ref-q-badge { background:rgba(0,212,255,0.12);  color:var(--aqua); }
+  .ref-q-text { font-size:12.5px; line-height:1.65; color:#D0E8F8; font-style:italic; }
+  .ref-q-text em { font-style:normal; font-weight:600; color:var(--white); }
+  .ref-q-hint { font-size:11px; color:var(--muted); line-height:1.5; background:rgba(255,255,255,0.03); border-radius:6px; padding:6px 10px; border-left:2px solid rgba(255,179,71,0.4); }
+  .ref-q-hint::before { content:'💡 Petunjuk: '; color:var(--amber); font-weight:600; }
+  .ref-textarea { width:100%; min-height:72px; background:rgba(6,13,26,0.8); border:1px solid rgba(0,212,255,0.25); border-radius:8px; color:var(--white); font-family:var(--font-body); font-size:12px; line-height:1.65; padding:9px 12px; resize:vertical; outline:none; transition:border-color 0.2s,box-shadow 0.2s; scrollbar-width:thin; scrollbar-color:var(--blue) transparent; display:block; }
+  .ref-textarea::placeholder { color:var(--muted); font-style:italic; font-size:11px; }
+  .ref-textarea:focus { border-color:var(--aqua); box-shadow:0 0 0 2px rgba(0,212,255,0.18),0 0 14px rgba(0,212,255,0.12); }
+  .ref-answer-label { font-size:9.5px; color:var(--muted); letter-spacing:1px; text-transform:uppercase; font-weight:600; margin-bottom:4px; }
+
+  .rating-row { display:flex; gap:8px; margin-top:8px; }
+  .rating-btn { flex:1; padding:8px 4px; border-radius:6px; border:1px solid var(--border); background:transparent; font-size:18px; cursor:pointer; transition:all 0.2s; color:var(--muted); }
+  .rating-btn:hover { transform:scale(1.15); }
+  .rating-btn.selected { background:var(--aqua-dim); border-color:var(--aqua); }
+
+  .ref-footer { flex-shrink:0; padding:11px 24px; border-top:1px solid var(--border); background:rgba(10,22,40,0.95); display:flex; align-items:center; gap:14px; }
+  .ref-footer-note { flex:1; font-size:11px; color:var(--muted); line-height:1.4; }
+  .ref-footer-note strong { color:var(--white); }
+  .ref-print-btn { display:flex; align-items:center; gap:8px; padding:10px 22px; border-radius:8px; border:none; background:linear-gradient(135deg,#0088AA,var(--aqua)); color:#060D1A; font-family:var(--font-display); font-size:10px; font-weight:700; letter-spacing:0.5px; cursor:pointer; white-space:nowrap; text-transform:uppercase; box-shadow:0 4px 16px rgba(0,212,255,0.3); transition:transform 0.15s,box-shadow 0.15s; }
+  .ref-print-btn:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,212,255,0.45); }
+
+  /* ══ PENGEMBANG ══ */
+  #panel-pengembang { flex-direction:column; overflow-y:auto; padding:24px 32px; gap:20px; background:radial-gradient(ellipse at 20% 10%,rgba(0,212,255,0.04) 0%,transparent 50%); scrollbar-width:thin; scrollbar-color:var(--blue) transparent; }
+  #panel-pengembang::-webkit-scrollbar { width:4px; }
+  #panel-pengembang::-webkit-scrollbar-thumb { background:var(--blue); border-radius:2px; }
+  .dev-hero { background:linear-gradient(135deg,rgba(0,212,255,0.06),rgba(192,132,252,0.04)); border:1px solid rgba(0,212,255,0.15); border-radius:16px; padding:28px; text-align:center; }
+  .dev-logo { width:72px; height:72px; border-radius:16px; background:linear-gradient(135deg,var(--aqua),#0088AA,var(--purple)); margin:0 auto 14px; display:flex; align-items:center; justify-content:center; font-size:32px; box-shadow:0 0 30px rgba(0,212,255,0.3); }
+  .dev-hero-title { font-family:var(--font-display); font-size:18px; font-weight:900; color:var(--aqua); margin-bottom:4px; }
+  .dev-hero-sub { font-size:12px; color:var(--muted); }
+  .dev-badges { display:flex; gap:8px; justify-content:center; margin-top:14px; flex-wrap:wrap; }
+  .dev-badge { font-size:10px; padding:3px 12px; border-radius:20px; border:1px solid; font-family:var(--font-display); letter-spacing:0.5px; }
+  .dev-badge-aqua  { border-color:rgba(0,212,255,0.3); color:var(--aqua); background:rgba(0,212,255,0.08); }
+  .dev-badge-amber { border-color:rgba(255,179,71,0.3); color:var(--amber); background:rgba(255,179,71,0.08); }
+  .dev-badge-purple { border-color:rgba(192,132,252,0.3); color:var(--purple); background:rgba(192,132,252,0.08); }
+  .dev-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .dev-card { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:18px; }
+  .dev-card-title { font-family:var(--font-display); font-size:10px; color:var(--aqua); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:14px; }
+  .dev-field { margin-bottom:10px; }
+  .dev-field label { font-size:9.5px; color:var(--muted); text-transform:uppercase; letter-spacing:0.5px; display:block; margin-bottom:2px; }
+  .dev-field span { font-size:12.5px; color:var(--white); }
+  .dev-field span.hl { color:var(--aqua); }
+  .ref-list { display:flex; flex-direction:column; gap:8px; }
+  .ref-item { background:var(--bg-panel); border:1px solid var(--border); border-radius:8px; padding:10px 12px; display:flex; gap:10px; }
+  .ref-num-box { width:24px; height:24px; border-radius:6px; background:rgba(0,212,255,0.12); color:var(--aqua); display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:800; font-family:var(--font-display); flex-shrink:0; }
+  .ref-text { font-size:11.5px; color:var(--muted); line-height:1.6; }
+  .ref-text strong { color:var(--white); }
+  .cp-box { background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:18px; }
+  .cp-box-title { font-family:var(--font-display); font-size:10px; color:var(--amber); letter-spacing:1.5px; text-transform:uppercase; margin-bottom:12px; }
+  .cp-item { font-size:12px; color:#C0D8EE; line-height:1.7; margin-bottom:8px; padding-left:12px; border-left:2px solid rgba(255,179,71,0.3); }
+
+  /* NOTIF */
+  #notif { position:fixed; bottom:20px; right:20px; background:rgba(0,255,136,0.12); border:1px solid rgba(0,255,136,0.35); border-radius:8px; padding:10px 16px; color:var(--green); font-size:12px; font-weight:600; opacity:0; transform:translateY(10px); transition:all 0.3s; pointer-events:none; z-index:1000; font-family:var(--font-display); letter-spacing:0.5px; }
+  #notif.show { opacity:1; transform:translateY(0); }
+  /* ══ DEV PHOTO ══ */
+  .dev-profile-wrap { display:flex; align-items:center; gap:28px; padding:8px 0; }
+  .dev-photo-frame { position:relative; flex-shrink:0; }
+  .dev-photo-outer { width:130px; height:130px; border-radius:50%; padding:3px;
+    background:linear-gradient(135deg,var(--aqua),var(--purple),var(--amber));
+    box-shadow:0 0 40px rgba(0,212,255,0.4), 0 0 80px rgba(0,212,255,0.15);
+    animation:photoGlow 3s ease-in-out infinite alternate; }
+  @keyframes photoGlow {
+    from { box-shadow:0 0 30px rgba(0,212,255,0.35),0 0 60px rgba(0,212,255,0.12); }
+    to   { box-shadow:0 0 50px rgba(0,212,255,0.6),0 0 100px rgba(0,212,255,0.25),0 0 120px rgba(192,132,252,0.15); }
+  }
+  .dev-photo-inner { width:100%; height:100%; border-radius:50%; overflow:hidden; background:#0A1628;
+    border:2px solid rgba(10,22,40,0.8); }
+  .dev-photo-inner img { width:100%; height:100%; object-fit:cover; object-position:center top;
+    filter:contrast(1.05) brightness(1.02); display:block; }
+  .dev-photo-badge { position:absolute; bottom:4px; right:4px; width:28px; height:28px;
+    border-radius:50%; background:linear-gradient(135deg,var(--aqua),#0088AA);
+    display:flex; align-items:center; justify-content:center; font-size:13px;
+    border:2px solid var(--bg-deep); box-shadow:0 2px 8px rgba(0,212,255,0.5); }
+  .dev-info { flex:1; text-align:left; }
+  .dev-info-name { font-family:var(--font-display); font-size:16px; font-weight:900; color:var(--white);
+    line-height:1.3; margin-bottom:4px; }
+  .dev-info-name span { color:var(--aqua); display:block; font-size:14px; }
+  .dev-info-role { font-size:11.5px; color:var(--muted); margin-bottom:10px; letter-spacing:0.3px; }
+  .dev-info-stats { display:flex; gap:14px; flex-wrap:wrap; }
+  .dev-stat { text-align:center; }
+  .dev-stat-val { font-family:var(--font-display); font-size:16px; font-weight:700; color:var(--aqua); line-height:1; }
+  .dev-stat-label { font-size:9px; color:var(--muted); text-transform:uppercase; letter-spacing:0.8px; margin-top:2px; }
+
+
+  /* Print-only tabel percobaan */
+  .print-only { display:none; }
+  /* Tabel data percobaan di tab refleksi */
+  .ref-data-tabel { background:rgba(0,50,80,0.35); border:1px solid rgba(0,212,255,0.2); border-radius:10px; padding:14px 16px; margin-bottom:14px; }
+  .ref-data-tabel .print-tabel-title { font-size:12px; font-weight:700; color:var(--aqua); margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+  .ref-data-tabel .print-tabel-title::after { content:''; flex:1; height:1px; background:rgba(0,212,255,0.2); }
+  .ref-data-tabel .print-tabel-table { width:100%; border-collapse:collapse; font-size:12px; font-family:'Inter',sans-serif; }
+  .ref-data-tabel .print-tabel-table th { background:rgba(0,212,255,0.12); color:var(--aqua); padding:6px 10px; text-align:center; font-weight:600; border-bottom:1px solid rgba(0,212,255,0.25); font-size:11px; }
+  .ref-data-tabel .print-tabel-table td { padding:6px 10px; text-align:center; color:var(--text); border-bottom:1px solid rgba(255,255,255,0.05); font-family:'Inter',sans-serif; }
+  .ref-data-tabel .print-tabel-table td:first-child { font-weight:600; text-align:left; }
+  .ref-data-tabel .print-tabel-table tr:last-child td { border-bottom:none; }
+  .ref-data-tabel-hint { font-size:10px; color:var(--muted); margin-top:8px; text-align:right; font-style:italic; }
+
+    .ref-print-val { display:none; }
+
+  @media print {
+    .no-print { display:none!important; }
+    .print-only { display:block!important; }
+
+    body, html {
+      background:#fff!important; color:#000!important; margin:0; padding:0;
+      height:auto!important; overflow:visible!important;
+    }
+    #splash { display:none!important; }
+    #app {
+      display:block!important; height:auto!important; overflow:visible!important;
+      width:100%!important; min-height:0!important;
+    }
+    #header, #tabs { display:none!important; }
+    #content {
+      display:block!important; height:auto!important; overflow:visible!important;
+      position:static!important;
+    }
+    .tab-bar, #simCtrlPanel, .sim-bottom-strip, .view-tabs { display:none!important; }
+
+    /* Tampilkan hanya panel refleksi */
+    .tab-panel { display:none!important; }
+    #panel-refleksi {
+      display:block!important; overflow:visible!important;
+      height:auto!important; min-height:0!important;
+      max-height:none!important; padding:0 24px!important;
+      position:static!important;
+    }
+
+    .ref-header { border:none!important; background:#fff!important; color:#000!important; padding:16px 0 10px!important; }
+    .ref-header-title { color:#000!important; font-size:18px!important; }
+    .ref-header-sub { color:#444!important; }
+    .ref-header-badge { background:#eee!important; color:#333!important; border:1px solid #ccc!important; }
+
+    .ref-identity { background:#f8f8f8!important; border:1px solid #ccc!important; border-radius:8px; margin-bottom:12px; }
+    .ref-identity-title { color:#0077AA!important; }
+    .ref-field label { color:#555!important; }
+    .ref-input { background:#fff!important; border:1px solid #bbb!important; color:#000!important; -webkit-print-color-adjust:exact; }
+
+    /* Tabel percobaan cetak */
+    .ref-data-tabel { background:#f8fbff!important; border:1px solid #cce!important; border-radius:6px!important; padding:12px 14px!important; margin-bottom:14px!important; }
+    .ref-data-tabel-hint { display:none!important; }
+    .print-tabel-title { font-size:13px!important; font-weight:700!important; color:#0077AA!important; margin-bottom:8px!important; }
+    .print-tabel-title::after { display:none!important; }
+    .print-tabel-table { width:100%; border-collapse:collapse; font-size:12px; margin-bottom:14px; }
+    .print-tabel-table th { background:#0077AA!important; color:#fff!important; padding:7px 10px; text-align:center; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .print-tabel-table td { border:1px solid #ccc; padding:6px 10px; text-align:center; color:#000; }
+    .print-tabel-table tr:nth-child(even) td { background:#f4f8fc!important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .print-tabel-table td:first-child { font-weight:600; text-align:left; }
+
+    .refleksi-wrap {
+      display:block!important; overflow:visible!important;
+      height:auto!important; max-height:none!important;
+      min-height:0!important; gap:10px;
+    }
+    .ref-card { background:#f9f9f9!important; border:1px solid #ddd!important; border-radius:8px; page-break-inside:avoid; margin-bottom:10px; padding:12px 16px 12px 20px!important; }
+    .ref-card::before { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .ref-q-num { color:#000!important; }
+    .ref-q-badge { background:#eee!important; color:#333!important; }
+    .ref-q-text { color:#222!important; }
+    .ref-q-hint { color:#555!important; background:#f0f0f0!important; border-left:2px solid #aaa!important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .ref-q-hint::before { color:#886600!important; }
+    .ref-answer-label { color:#777!important; }
+    .ref-textarea { background:#fff!important; border:1px solid #ccc!important; color:#000!important; min-height:60px; resize:none; }
+    .rating-row { display:flex!important; }
+    .rating-btn { border:1px solid #ccc!important; color:#000!important; }
+    .rating-btn.selected { background:#e0f4ff!important; border-color:#0077AA!important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .ref-textarea { display:none!important; }
+    .ref-input { display:none!important; }
+    .ref-print-val {
+      display:block!important;
+      background:#fff!important;
+      border:1px solid #ccc!important;
+      border-radius:6px;
+      color:#000!important;
+      font-size:12px;
+      line-height:1.65;
+      padding:8px 10px;
+      min-height:40px;
+      white-space:pre-wrap;
+      word-break:break-word;
+      font-family:var(--font-body);
+    }
+    .ref-print-answer { min-height:72px!important; }
+
+    .ref-footer { display:none!important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ SPLASH ══ -->
+<div id="splash">
+  <div class="splash-bg-glow">
+    <div class="splash-orb splash-orb-1"></div>
+    <div class="splash-orb splash-orb-2"></div>
+    <div class="splash-orb splash-orb-3"></div>
+  </div>
+  <div class="splash-particles" id="splashParticles"></div>
+  <div class="splash-content">
+    <div class="splash-icon-wrap">
+      <img src="./Aset/img/splash.png" alt="Lab Maya Termodinamika" style="width:100%;height:100%;object-fit:contain;border-radius:28px;" />
+    </div>
+    <div class="splash-tagline">Fisika SMA &bull; Fase F &bull; Proses Termodinamika</div>
+    <div class="splash-progress-wrap">
+      <div class="splash-progress-track">
+        <div class="splash-progress-fill" id="splashFill"></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="splash-progress-label" id="splashLabel">MEMUAT SUMBER DAYA...</div>
+        <div class="splash-progress-pct" id="splashPct">0%</div>
+      </div>
+    </div>
+    <button id="btnMulai" onclick="enterLab()">▶ MULAI PRAKTIKUM</button>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+  <div id="header">
+    <div class="header-left">
+      <div class="lab-icon">🔥</div>
+      <div>
+        <div class="lab-title">Lab Maya Fisika</div>
+        <div class="lab-subtitle">Kalor & Termodinamika: Proses Termodinamika</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px">
+      <div class="sim-live"><div class="live-dot"></div><span>Simulasi Aktif</span></div>
+      <div class="header-badge">FASE F &bull; SMA</div>
+    </div>
+  </div>
+
+  <div id="tabs">
+    <button class="tab-btn active" onclick="switchTab('panduan')" id="tab-panduan"><span class="tab-icon">📖</span> Panduan</button>
+    <button class="tab-btn" onclick="switchTab('aktivitas')" id="tab-aktivitas"><span class="tab-icon">⚗️</span> Aktivitas Interaktif</button>
+    <button class="tab-btn" onclick="switchTab('refleksi')" id="tab-refleksi"><span class="tab-icon">✍️</span> Refleksi</button>
+    <button class="tab-btn" onclick="switchTab('pengembang')" id="tab-pengembang"><span class="tab-icon">👤</span> Pengembang</button>
+  </div>
+
+  <div id="content">
+
+    <!-- ══ PANDUAN ══ -->
+    <div class="tab-panel active" id="panel-panduan">
+      <div class="panduan-sidebar">
+        <div class="sidebar-label">Navigasi</div>
+        <div class="sidebar-item active" onclick="showSection('welcome')" id="sid-welcome">👋 Selamat Datang</div>
+        <div class="sidebar-item" onclick="showSection('materi')" id="sid-materi">📚 Materi Termodinamika</div>
+        <div class="sidebar-item" onclick="showSection('hukum')" id="sid-hukum">⚖️ Hukum I Termodinamika</div>
+        <div class="sidebar-item" onclick="showSection('proses')" id="sid-proses">🔄 Empat Proses</div>
+        <div class="sidebar-item" onclick="showSection('prosedur')" id="sid-prosedur">📋 Prosedur Kerja</div>
+        <div class="sidebar-item" onclick="showSection('k3')" id="sid-k3">⚠️ K3 Lab</div>
+      </div>
+      <div class="panduan-main">
+
+        <!-- SELAMAT DATANG -->
+        <div class="panduan-section active" id="sec-welcome">
+          <div class="welcome-hero">
+            <div class="welcome-glow-ring"></div>
+            <div class="welcome-icon-wrap">🔬</div>
+            <div class="welcome-badge-pill">Lab Maya Fisika · Fase F · SMA</div>
+            <h1 class="welcome-title">Selamat Datang, Ilmuwan Muda!<br><span class="welcome-title-accent">🔥 MISI HARI INI</span></h1>
+            <p class="welcome-text">Sebuah gas ideal terperangkap di dalam silinder berpiston. Saat gas dipanaskan, didinginkan, atau diubah tekanannya, apa yang terjadi pada tekanan, volume, suhu, dan energi dalamnya?</p>
+            <p class="welcome-text welcome-question">Bagaimana cara membedakan proses isotermal, isobarik, isokhorik, dan adiabatik? Apa yang tetap dan apa yang berubah pada masing-masing proses?</p>
+            <p class="welcome-text">Misi kamu adalah melakukan eksperimen virtual, mengamati diagram P-V yang terbentuk, menghitung usaha dan kalor, lalu menganalisis fenomenanya menggunakan Hukum I Termodinamika.</p>
+            <div style="margin-top:8px"><strong style="color:var(--white);font-size:12px">Apakah prediksimu benar? Buktikan melalui percobaan!</strong></div>
+          </div>
+          <div class="welcome-cards">
+            <div class="wcard wcard-blue">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                <div class="wcard-icon" style="font-size:20px;line-height:1;">🧠</div>
+                <div>
+                  <div class="wcard-label">TUJUAN 01</div>
+                  <div class="wcard-title" style="border-bottom:none;padding-bottom:0;">Pahami Konsep</div>
+                </div>
+              </div>
+              <ul class="wcard-list">
+                <li>Identifikasi proses berdasarkan besaran yang konstan</li>
+                <li>Bedakan 4 proses termodinamika</li>
+                <li>Hubungkan P, V, T pada setiap proses</li>
+              </ul>
+            </div>
+            <div class="wcard wcard-amber">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                <div class="wcard-icon" style="font-size:20px;line-height:1;">⚗️</div>
+                <div>
+                  <div class="wcard-label">TUJUAN 02</div>
+                  <div class="wcard-title" style="border-bottom:none;padding-bottom:0;">Eksperimen Virtual</div>
+                </div>
+              </div>
+              <ul class="wcard-list">
+                <li>Amati diagram P-V hasil simulasi</li>
+                <li>Catatlah data W, ΔU, Q pada LKPD</li>
+                <li>Verifikasikan hasil dengan rumus teoritis</li>
+              </ul>
+            </div>
+            <div class="wcard wcard-green">
+              <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+                <div class="wcard-icon" style="font-size:20px;line-height:1;">📐</div>
+                <div>
+                  <div class="wcard-label">TUJUAN 03</div>
+                  <div class="wcard-title" style="border-bottom:none;padding-bottom:0;">Analisis & Sintesis</div>
+                </div>
+              </div>
+              <ul class="wcard-list">
+                <li>Terapkan Hukum I Termodinamika</li>
+                <li>Bandingkan keempat proses</li>
+                <li>Hubungkan dengan fenomena nyata</li>
+              </ul>
+            </div>
+          </div>
+          <div class="welcome-cta-wrap">
+            <div class="welcome-cta-label">Siap Memulai?</div>
+            <div class="welcome-cta-sub">Buka tab Aktivitas Interaktif untuk memulai simulasi, atau pelajari materi terlebih dahulu dari menu navigasi di kiri.</div>
+            <div class="welcome-cta-btns">
+              <button class="wcta-btn wcta-primary" onclick="switchTab('aktivitas')">▶ Mulai Simulasi</button>
+              <button class="wcta-btn wcta-secondary" onclick="showSection('materi')">📚 Pelajari Materi</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- MATERI -->
+        <div class="panduan-section" id="sec-materi">
+          <div class="section-header">
+            <div class="section-num">1</div>
+            <div><div class="section-title">MATERI TERMODINAMIKA</div><div class="section-sub">Konsep dasar sistem gas ideal</div></div>
+          </div>
+          <div class="content-card">
+            <h3>🌡️ Apa itu Termodinamika?</h3>
+            <p>Termodinamika adalah cabang ilmu fisika yang mempelajari hubungan antara kalor (Q), usaha (W), dan energi dalam(U). Pada lab maya ini kita akan menggunakan model Gas ideal, yaitu model gas yang partikel-partikelnya dianggap tidak saling berinteraksi dan memenuhi persamaan keadaan: <strong style="color:var(--aqua)">PV = nRT</strong>.</p>
+          </div>
+          <div class="content-card">
+            <h3>📦 Sistem, Lingkungan, dan Batasan</h3>
+            <p>Sistem adalah sekumpulan gas di dalam silinder berpiston yang sedang kita amati. Lingkungan adalah segala sesuatu di luar sistem. Sementara itu, Batasan adalah dinding fisik yang memisahkan sistem dan lingkungan. Batasan ini dapat berupa: <p>-Dinding adiabatik: Dinding penyekat yang tidak memungkinkan terjadinya perpindahan kalor.</p> <p>-Dinding diatermik: Dinding yang memungkinkan kalor berpindah dengan mudah.</p></p>
+          </div>
+          <div class="content-card">
+            <h3>⚡ Energi Dalam (U)</h3>
+            <p>Energi dalam gas monoatomik ideal merupakan jumlah total energi kinetik dari seluruh partikel gas:</p>
+            <div class="formula-box">
+              <div class="formula">U = (3/2) nRT</div>
+              <div class="formula-note">n = mol, R = 8,314 J/mol·K, T = suhu Kelvin</div>
+            </div>
+            <p>Perubahan energi dalam dituliskan sebagai: ΔU = (3/2) nRΔT. Nilai ini menegaskan bahwa perubahan energi dalam hanya bergantung pada perubahan suhu gas, bukan pada jenis prosesnya.</p>
+          </div>
+          <div class="content-card">
+            <h3>🔧 Usaha oleh Gas</h3>
+            <p>Usaha terjadi akibat adanya perubahan volume sistem.<p>- Ketika gas mengembang (ekspansi), gas melakukan usaha (W bernilai positif).</p> <p>- Ketika gas memampat (kompresi), gas menerima usaha (W bernilai negatif). </p> <p>Secara grafis, besar usaha yang dilakukan atau diterima gas setara dengan luas daerah di bawah kurva pada diagram P-V. Pada proses isobarik (tekanan tetap), usaha dapat dihitung dengan rumus:<strong style="color:var(--aqua)">W = P·ΔV</strong>. Untuk proses lainnya, kita akan menggunakan rumus spesifik yang disesuaikan dengan karakteristik proses tersebut. </p>
+          </div>
+        </div>
+
+        <!-- HUKUM I -->
+        <div class="panduan-section" id="sec-hukum">
+          <div class="section-header">
+            <div class="section-num">2</div>
+            <div><div class="section-title">HUKUM I TERMODINAMIKA</div><div class="section-sub">Prinsip Kekekalan Energi dalam Sistem Termodinamika</div></div>
+          </div>
+          <div class="formula-box" style="margin-bottom:12px">
+            <div class="formula">Q = ΔU + W</div>
+            <div class="formula-note"style="text-align: left; display: block;"><strong>Keterangan:</strong> <p>Q = kalor (J)</p> <p>ΔU = perubahan energi dalam (J)</p> <p>W = usaha (J)</p></div>
+          </div>
+          <div class="content-card"><h3>📌 Konvensi Tanda</h3>
+            <ul>
+              <li>Q > 0 : kalor masuk ke dalam sistem (sistem menyerap/menerima kalor)</li>
+              <li>Q &lt; 0 : kalor keluar dari sistem (sistem melepas kalor)</li>
+              <li>W > 0 : sistem melakukan usaha terhadap lingkungan(gas mengembang/ekspansi)</li>
+              <li>W &lt; 0 : Lingkungan melakukan usaha pada sistem (gas dimampatkan/kompresi)</li>
+              <li>ΔU > 0 : energi dalam bertambah (suhu naik)</li>
+              <li>ΔU < 0 : energi dalam berkurang (suhu turun)</li>
+            </ul>
+          </div>
+          <div class="content-card"><h3>💡 Makna Fisis</h3>
+            <p>Hukum ini menjelaskan bahwa setiap kalor yang diterima oleh sistem tidak akan hilang. Kalor tersebut akan dialokasikan untuk dua hal saja, yakni meningkatkan energi dalam sistem (yang ditandai dengan kenaikan suhu) dan digunakan oleh gas untuk melakukan usaha terhadap lingkungannya. Energi tidak dapat diciptakan atau dimusnahkan, ia hanya berubah bentuk dari energi termal menjadi energi mekanik (gerakan piston) atau sebaliknya.</p>
+          </div>
+        </div>
+
+        <!-- EMPAT PROSES -->
+        <div class="panduan-section" id="sec-proses">
+          <div class="section-header">
+            <div class="section-num">3</div>
+            <div><div class="section-title">EMPAT PROSES TERMODINAMIKA</div><div class="section-sub">Karakteristik dan persamaan masing-masing proses</div></div>
+          </div>
+          <div class="proses-grid">
+            <div class="proses-card iso">
+              <div class="proses-badge">🌡️ ISOTERMAL</div>
+              <h4>Suhu Tetap (T = konstan)</h4>
+              <p>Gas mengembang/memampat pada suhu tetap. ΔU = 0 karena suhu tidak berubah, sehingga seluruh kalor diubah menjadi usaha.</p>
+            </div>
+            <div class="proses-card isobar">
+              <div class="proses-badge">📊 ISOBARIK</div>
+              <h4>Tekanan Tetap (P = konstan)</h4>
+              <p>Volume dan suhu berubah bersama saat tekanan dijaga konstan. Berlaku Hukum Charles: V/T = konstan.</p>
+            </div>
+            <div class="proses-card isokhor">
+              <div class="proses-badge">📦 ISOKHORIK</div>
+              <h4>Volume Tetap (V = konstan)</h4>
+              <p>Gas tidak bisa mengembang sehingga tidak ada usaha. Seluruh kalor mengubah energi dalam (suhu naik).</p>
+            </div>
+            <div class="proses-card adiabat">
+              <div class="proses-badge">🛡️ ADIABATIK</div>
+              <h4>Tidak Ada Kalor (Q = 0)</h4>
+              <p>Tidak ada pertukaran kalor dengan lingkungan. Usaha yang dilakukan gas mengurangi energi dalam (suhu turun).</p>
+            </div>
+          </div>
+          <div class="table-container" style="overflow-x:auto; margin-top:15px;">
+  <table style="width:100%; border-collapse: collapse; text-align: left;">
+    <thead>
+      <tr style="border-bottom: 2px solid #ccc;">
+        <th style="padding: 8px;">Proses</th>
+        <th style="padding: 8px;">Variabel Tetap</th>
+        <th style="padding: 8px;">Usaha (W)</th>
+        <th style="padding: 8px;">Perubahan Energi Dalam (ΔU)</th>
+        <th style="padding: 8px;">Kalor (Q)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr style="border-bottom: 1px solid #eee;">
+        <td style="padding: 8px; font-weight: bold;">Isotermal</td>
+        <td style="padding: 8px;">T = konstan</td>
+        <td style="padding: 8px;">nRT · ln(V₂/V₁)</td>
+        <td style="padding: 8px;">0</td>
+        <td style="padding: 8px;">W</td>
+      </tr>
+      <tr style="border-bottom: 1px solid #eee;">
+        <td style="padding: 8px; font-weight: bold;">Isobarik</td>
+        <td style="padding: 8px;">P = konstan</td>
+        <td style="padding: 8px;">P · ΔV</td>
+        <td style="padding: 8px;">Cv · ΔT</td>
+        <td style="padding: 8px;">ΔU + W</td>
+      </tr>
+      <tr style="border-bottom: 1px solid #eee;">
+        <td style="padding: 8px; font-weight: bold;">Isokhorik</td>
+        <td style="padding: 8px;">V = konstan</td>
+        <td style="padding: 8px;">0</td>
+        <td style="padding: 8px;">Cv · ΔT</td>
+        <td style="padding: 8px;">ΔU</td>
+      </tr>
+      <tr style="border-bottom: 1px solid #eee;">
+        <td style="padding: 8px; font-weight: bold;">Adiabatik</td>
+        <td style="padding: 8px;">Q = 0</td>
+        <td style="padding: 8px;">-ΔU</td>
+        <td style="padding: 8px;">Cv · ΔT</td>
+        <td style="padding: 8px;">0</td>
+      </tr>
+    </tbody>
+  </table>
+  <p style="font-size: 12px; margin-top: 8px; font-style: italic; text-align: left;">
+    *Catatan: Nilai Cv (Kapasitas Kalor) disesuaikan otomatis oleh sistem berdasarkan jenis gas (Monoatomik Cv = ³⁄₂nR, Diatomik Cv = ⁵⁄₂nR).
+  </p>
+</div>
+</div>
+
+        <!-- PROSEDUR -->
+        <div class="panduan-section" id="sec-prosedur">
+          <div class="section-header">
+            <div class="section-num">4</div>
+            <div><div class="section-title">PROSEDUR KERJA</div><div class="section-sub">Langkah-langkah aktivitas simulasi</div></div>
+          </div>
+          <div class="prosedur-step"><div class="step-num">1</div><div class="step-text">Klik tab <strong>"Aktivitas Interaktif"</strong> lalu pilih salah satu jenis proses termodinamika yang ingin diselidiki pada panel sebelah kiri (Isotermal, Isobarik, Isokhorik, atau Adiabatik).</div></div>
+          <div class="prosedur-step"><div class="step-num">2</div><div class="step-text"><strong>Pilih Jenis Gas (Monoatomik atau Diatomik),</strong> kemudian atur nilai Faktor Ekspansi (V₂/V₁) menggunakan slider yang tersedia di panel kontrol.</div></div>
+          <div class="prosedur-step"><div class="step-num">3</div><div class="step-text"><strong>Tekan tombol "▶ Jalankan"</strong> untuk memulai simulasi. Amatilah perubahan bentuk kurva yang terbentuk pada diagram P-V serta visualisasi pergerakan piston di dalam silinder.</div></div>
+          <div class="prosedur-step"><div class="step-num">4</div><div class="step-text"><strong>Baca dan amatilah</strong> nilai Usaha (W), Perubahan Energi Dalam (ΔU), Kalor (Q), serta Suhu Akhir (T₂) yang bergerak secara dinamis pada panel Data Real-time.</div></div>
+          <div class="prosedur-step"><div class="step-num">5</div><div class="step-text"><strong>Klik tombol "💾 Catat Data"</strong> untuk menyimpan hasil setiap simulasi ke dalam tabel data percobaan. Jalankan dan rekam keempat jenis proses secara bergantian untuk melihat perbandingannya.</div></div>
+          <div class="prosedur-step"><div class="step-num">6</div><div class="step-text"><strong>Analisislah data </strong> yang telah terkumpul di dalam tabel, lalu jawablah pertanyaan-pertanyaan refleksi yang ada di tab Refleksi</div></div>
+          <div class="prosedur-step"><div class="step-num">7</div><div class="step-text"><strong>Buka tab Refleksi</strong> untuk menjawab pertanyaan refleksi ilmiah, lalu klik "cetak laporan sebagai PDF" untuk mengunduh atau mencetak hasil praktikum digital Anda.</div></div>
+        </div>
+
+        <!-- K3 -->
+        <div class="panduan-section" id="sec-k3">
+          <div class="section-header">
+            <div class="section-num">5</div>
+            <div><div class="section-title">K3 LABORATORIUM</div><div class="section-sub">Protokol keselamatan lab virtual</div></div>
+          </div>
+          <div class="content-card"><h3>⚠️ Perhatian Umum</h3>
+            <ul>
+              <li>Pahami tujuan percobaan dan konsep dasar termodinamika sebelum memulai simulasi.</li>
+              <li>Catat setiap data hasil akhir eksperimen dengan teliti dan jujur sesuai angka yang tertera pada panel.</li>
+              <li>Gunakan jenis gas yang sesuai dengan instruksi LKPD (Monoatomik atau Diatomik) karena perbedaan jenis gas akan memengaruhi nilai perubahan energi dalam (ΔU).</li>
+              <li>Jika menemukan hasil data yang janggal atau anomali, jangan ragu untuk mendiskusikannya dengan guru pembimbing.</li>
+            </ul>
+          </div>
+          <div class="content-card"><h3>✅ Protokol Pengamatan</h3>
+            <ul>
+              <li>Pastikan simulasi telah berjalan penuh (piston berhenti bergerak) sebelum Anda membaca dan menekan tombol "Catat Data".</li>
+              <li>Lakukan variasi pada Faktor Ekspansi (V₂/V₁) secara bertahap untuk melihat dampak perubahan volume terhadap tekanan dan suhu.</li>
+              <li>Verifikasi hasil yang didapat dari simulasi menggunakan perhitungan teoritis pada rumus yang tersedia di menu Panduan.</li>
+              <li>Perhatikan konversi satuan yang berlaku di dalam sistem: kPa untuk tekanan, Liter (L) untuk volume, dan Kelvin (K) untuk suhu mutlak.</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ══ AKTIVITAS ══ -->
+    <div class="tab-panel" id="panel-aktivitas">
+      <!-- Controls -->
+      <div class="sim-controls" id="simCtrlPanel">
+        <div class="ctrl-header">⚙️ Panel Kontrol
+          <button class="ctrl-collapse-btn" id="ctrl-collapse-btn" onclick="toggleCtrl()">◀</button>
+        </div>
+        <div class="ctrl-scroll">
+          <div>
+            <div class="ctrl-label">🔄 Pilih Proses Termodinamika</div>
+            <div class="process-grid">
+              <button class="proc-btn active-iso" id="pb-iso" onclick="setProcess('isotermal')"><span class="proc-name">🌡️ Isotermal</span><span class="proc-const">T = konstan</span></button>
+              <button class="proc-btn" id="pb-isobar" onclick="setProcess('isobarik')"><span class="proc-name">📊 Isobarik</span><span class="proc-const">P = konstan</span></button>
+              <button class="proc-btn" id="pb-isokhor" onclick="setProcess('isokhorik')"><span class="proc-name">📦 Isokhorik</span><span class="proc-const">V = konstan</span></button>
+              <button class="proc-btn" id="pb-adiabat" onclick="setProcess('adiabatik')"><span class="proc-name">🛡️ Adiabatik</span><span class="proc-const">Q = 0</span></button>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div>
+            <div class="ctrl-label">⚗️ Jenis Gas</div>
+            <select id="sel-gas" onchange="onSlider()" style="width:100%;background:var(--bg-card);border:1px solid var(--border);color:var(--white);border-radius:7px;padding:7px 10px;font-size:12px;font-family:var(--font-body);cursor:pointer;margin-bottom:6px;">
+              <option value="mono">Monoatomik — He, Ar (Cᵥ=³⁄₂R, γ=5/3)</option>
+              <option value="di">Diatomik — N₂, O₂ (Cᵥ=⁵⁄₂R, γ=7/5)</option>
+            </select>
+            <div style="font-size:10px;color:var(--muted);margin-bottom:4px;">Konstanta gas disesuaikan otomatis</div>
+            <div class="ctrl-label" style="margin-top:8px;">⚙️ Faktor Proses</div>
+            <div class="ctrl-row"><label id="lbl-fak">Faktor Ekspansi (V₂/V₁)</label><div class="ctrl-val" id="cv-f">2.0×</div></div>
+            <input type="range" id="sl-f" min="12" max="40" value="20" step="2" oninput="onSlider()">
+          </div>
+          <div class="divider"></div>
+          <div>
+            <div class="ctrl-label">📊 Data Real-time</div>
+            <div class="data-display">
+              <div class="data-row"><div class="data-key">Usaha W</div><div class="data-val orange" id="dv-w">— J</div></div>
+              <div class="data-row"><div class="data-key">ΔU Energi Dalam</div><div class="data-val" id="dv-du">— J</div></div>
+              <div class="data-row"><div class="data-key">Kalor Q</div><div class="data-val cyan" id="dv-q">— J</div></div>
+              <div class="data-row"><div class="data-key">Suhu Akhir T₂</div><div class="data-val purple" id="dv-t2">— K</div></div>
+              <div class="data-row"><div class="data-key">Volume Akhir V₂</div><div class="data-val amber" id="dv-v2">— L</div></div>
+            </div>
+          </div>
+          <div id="proses-info-box" class="proses-info-box" style="border-color:rgba(255,107,53,0.4);background:rgba(255,107,53,0.08)">
+            <div class="pib-title" style="color:var(--orange)">PROSES AKTIF: ISOTERMAL</div>
+            <div class="pib-desc">T = konstan → PV = P₀V₀ (Hukum Boyle)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Canvas area -->
+      <div class="sim-main">
+        <div class="view-tabs">
+          <button class="view-tab active" onclick="switchView('pv',this)">📈 Diagram P-V</button>
+          <button class="view-tab" onclick="switchView('tv',this)">🌡️ Grafik T-V</button>
+        </div>
+        <div class="sim-canvas-area">
+          <!-- Grafik utama (kiri) -->
+          <div class="canvas-column" id="view-pv" style="flex:3;">
+            <div class="canvas-header">Diagram Tekanan — Volume (P-V)</div>
+            <canvas id="cvPV"></canvas>
+          </div>
+          <div class="canvas-column" id="view-tv" style="display:none;flex:3;">
+            <div class="canvas-header">Grafik Suhu — Volume (T-V)</div>
+            <canvas id="cvTV"></canvas>
+          </div>
+          <!-- Visualisasi Piston selalu tampil di kanan -->
+          <div class="canvas-column" id="view-piston" style="flex:2;border-left:1px solid var(--border);">
+            <div class="canvas-header">Visualisasi Piston</div>
+            <canvas id="cvPiston"></canvas>
+          </div>
+        </div>
+
+        <!-- Strip bawah: tombol aksi + tabel data -->
+        <div class="sim-bottom-strip">
+          <!-- Baris 1: tombol Jalankan, Jeda, Reset -->
+          <div class="sim-action-row">
+            <button class="btn-sim btn-start" onclick="runSim()">▶ Jalankan</button>
+            <button class="btn-sim btn-pause" onclick="pauseSim()">⏸ Jeda</button>
+            <button class="btn-sim btn-reset" onclick="resetSim()">🔄 Reset</button>
+          </div>
+          <!-- Baris 2: tabel data + tombol catat -->
+          <div class="sim-table-row">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:5px;">
+              <div class="lkpd-section-label" style="margin-bottom:0;">📋 Tabel Data Percobaan</div>
+              <div style="display:flex;gap:6px;">
+                <button class="btn-sim btn-save" style="font-size:10px;padding:4px 12px;white-space:nowrap;" onclick="saveData()">💾 Catat Data</button>
+                <button class="btn-sim btn-reset" style="font-size:10px;padding:4px 12px;white-space:nowrap;" onclick="clearData()">🗑️ Hapus Data</button>
+              </div>
+            </div>
+            <table class="lkpd-table" style="width:100%;">
+              <thead><tr><th>Proses</th><th>P₀ (kPa)</th><th>V₀ (L)</th><th>T₀ (K)</th><th>W (J)</th><th>ΔU (J)</th></tr></thead>
+              <tbody>
+                <tr><td><span class="lkpd-proc-label" style="color:var(--orange)">Isotermal</span></td><td><input class="lkpd-table-input" id="td-iso-p" placeholder="—"></td><td><input class="lkpd-table-input" id="td-iso-v" placeholder="—"></td><td><input class="lkpd-table-input" id="td-iso-t" placeholder="—"></td><td><input class="lkpd-table-input" id="td-iso-w" placeholder="—"></td><td><input class="lkpd-table-input" id="td-iso-du" placeholder="—"></td></tr>
+                <tr><td><span class="lkpd-proc-label" style="color:var(--green)">Isobarik</span></td><td><input class="lkpd-table-input" id="td-isobar-p" placeholder="—"></td><td><input class="lkpd-table-input" id="td-isobar-v" placeholder="—"></td><td><input class="lkpd-table-input" id="td-isobar-t" placeholder="—"></td><td><input class="lkpd-table-input" id="td-isobar-w" placeholder="—"></td><td><input class="lkpd-table-input" id="td-isobar-du" placeholder="—"></td></tr>
+                <tr><td><span class="lkpd-proc-label" style="color:var(--aqua)">Isokhorik</span></td><td><input class="lkpd-table-input" id="td-isokhor-p" placeholder="—"></td><td><input class="lkpd-table-input" id="td-isokhor-v" placeholder="—"></td><td><input class="lkpd-table-input" id="td-isokhor-t" placeholder="—"></td><td><input class="lkpd-table-input" id="td-isokhor-w" placeholder="—"></td><td><input class="lkpd-table-input" id="td-isokhor-du" placeholder="—"></td></tr>
+                <tr><td><span class="lkpd-proc-label" style="color:var(--purple)">Adiabatik</span></td><td><input class="lkpd-table-input" id="td-adiabat-p" placeholder="—"></td><td><input class="lkpd-table-input" id="td-adiabat-v" placeholder="—"></td><td><input class="lkpd-table-input" id="td-adiabat-t" placeholder="—"></td><td><input class="lkpd-table-input" id="td-adiabat-w" placeholder="—"></td><td><input class="lkpd-table-input" id="td-adiabat-du" placeholder="—"></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ REFLEKSI ══ -->
+    <div class="tab-panel" id="panel-refleksi">
+      <div class="ref-header">
+        <div class="ref-header-icon">✍️</div>
+        <div class="ref-header-text">
+          <div class="ref-header-title">Refleksi Ilmiah</div>
+          <div class="ref-header-sub">Jawab pertanyaan berikut berdasarkan pengamatan simulasimu · Fisika SMA Fase F</div>
+        </div>
+        <div class="ref-header-badge">FASE F · TERMODINAMIKA</div>
+        <button class="ref-print-btn" onclick="doPrint()">🖨️ Cetak PDF</button>
+      </div>
+      <div class="refleksi-wrap">
+        <div class="ref-identity">
+          <div class="ref-identity-title">📋 Data Peserta Didik</div>
+          <div class="ref-identity-grid">
+            <div class="ref-field"><label>Nama Lengkap</label><input class="ref-input" placeholder="Masukkan nama..." id="ref-nama"><div class="ref-print-val" id="pv-nama"></div></div>
+            <div class="ref-field"><label>Kelas / Rombel</label><input class="ref-input" placeholder="XI IPA 2" id="ref-kelas"><div class="ref-print-val" id="pv-kelas"></div></div>
+            <div class="ref-field"><label>Nomor Absen</label><input class="ref-input" placeholder="15" id="ref-absen"><div class="ref-print-val" id="pv-absen"></div></div>
+            <div class="ref-field"><label>Tanggal Praktikum</label><input class="ref-input" type="date" id="ref-tgl"><div class="ref-print-val" id="pv-tgl"></div></div>
+          </div>
+        </div>
+
+        <!-- Tabel Percobaan — tampil di refleksi & saat cetak -->
+        <div id="print-tabel" class="ref-data-tabel">
+          <div class="print-tabel-title">📊 Data Hasil Percobaan</div>
+          <table class="print-tabel-table">
+            <thead>
+              <tr>
+                <th>Proses</th>
+                <th>P₀ (kPa)</th>
+                <th>V₀ (L)</th>
+                <th>T₀ (K)</th>
+                <th>W (J)</th>
+                <th>ΔU (J)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Isotermal</strong></td>
+                <td id="pt-iso-p">—</td><td id="pt-iso-v">—</td><td id="pt-iso-t">—</td>
+                <td id="pt-iso-w">—</td><td id="pt-iso-du">—</td>
+              </tr>
+              <tr>
+                <td><strong>Isobarik</strong></td>
+                <td id="pt-isobar-p">—</td><td id="pt-isobar-v">—</td><td id="pt-isobar-t">—</td>
+                <td id="pt-isobar-w">—</td><td id="pt-isobar-du">—</td>
+              </tr>
+              <tr>
+                <td><strong>Isokhorik</strong></td>
+                <td id="pt-isokhor-p">—</td><td id="pt-isokhor-v">—</td><td id="pt-isokhor-t">—</td>
+                <td id="pt-isokhor-w">—</td><td id="pt-isokhor-du">—</td>
+              </tr>
+              <tr>
+                <td><strong>Adiabatik</strong></td>
+                <td id="pt-adiabat-p">—</td><td id="pt-adiabat-v">—</td><td id="pt-adiabat-t">—</td>
+                <td id="pt-adiabat-w">—</td><td id="pt-adiabat-du">—</td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="ref-data-tabel-hint">* Data otomatis tersalin dari tabel percobaan saat menekan 🖨️ Cetak PDF</div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-q-num">Pertanyaan 1 <span class="ref-q-badge">Konsep Dasar</span></div>
+          <div class="ref-q-text">Jelaskan dengan kata-katamu sendiri perbedaan mendasar antara proses <em>isotermal</em> dan proses <em>adiabatik</em>! Variabel apa yang tetap dan apa yang berubah pada masing-masing proses?</div>
+          <div class="ref-q-hint">Ingat: isotermal → T tetap, ΔU = 0. Adiabatik → Q = 0, suhu berubah.</div>
+          <div class="ref-answer-label">Jawaban</div>
+          <textarea class="ref-textarea" id="ref-ans-1" placeholder="Tulis jawabanmu di sini..."></textarea>
+          <div class="ref-print-val ref-print-answer" id="pv-ans-1"></div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-q-num">Pertanyaan 2 <span class="ref-q-badge">Analisis Grafik</span></div>
+          <div class="ref-q-text">Dari diagram P-V yang kamu amati, proses manakah yang menghasilkan kurva hiperbola? Mengapa bentuk kurva tersebut demikian? Hubungkan dengan hukum yang berlaku!</div>
+          <div class="ref-q-hint">Kurva hiperbola terbentuk saat dua besaran berbanding terbalik secara konstan.</div>
+          <div class="ref-answer-label">Jawaban</div>
+          <textarea class="ref-textarea" id="ref-ans-2" placeholder="Tulis jawabanmu di sini..."></textarea>
+          <div class="ref-print-val ref-print-answer" id="pv-ans-2"></div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-q-num">Pertanyaan 3 <span class="ref-q-badge">Hukum I Termodinamika</span></div>
+          <div class="ref-q-text">Pada proses <em>isokhorik</em>, gas menerima kalor sebesar Q = 1.500 J. Hitunglah perubahan energi dalam (ΔU) dan jelaskan langkah penyelesaiannya berdasarkan Hukum I Termodinamika!</div>
+          <div class="ref-q-hint">Pada isokhorik: W = 0, sehingga Q = ΔU + 0 = ΔU</div>
+          <div class="ref-answer-label">Penyelesaian</div>
+          <textarea class="ref-textarea" id="ref-ans-3" placeholder="Diketahui: Q = 1500 J, W = ... karena V konstan → ..."></textarea>
+          <div class="ref-print-val ref-print-answer" id="pv-ans-3"></div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-q-num">Pertanyaan 4 <span class="ref-q-badge">Penerapan Nyata</span></div>
+          <div class="ref-q-text">Berikan satu contoh nyata teknologi yang menerapkan proses <em>adiabatik</em>! Jelaskan mengapa proses tersebut dikategorikan sebagai adiabatik dan apa manfaatnya dalam teknologi tersebut!</div>
+          <div class="ref-q-hint">Contoh: kompresor refrigerator, mesin diesel, pompa ban yang dipompa cepat.</div>
+          <div class="ref-answer-label">Jawaban</div>
+          <textarea class="ref-textarea" id="ref-ans-4" placeholder="Contoh teknologi: ..."></textarea>
+          <div class="ref-print-val ref-print-answer" id="pv-ans-4"></div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-q-num">Pertanyaan 5 <span class="ref-q-badge">Perhitungan</span></div>
+          <div class="ref-q-text">Gas ideal menjalani proses <em>isobarik</em> dengan tekanan 200 kPa. Volumenya berubah dari 2 L menjadi 5 L. Hitunglah usaha yang dilakukan gas dan nyatakan dalam joule!</div>
+          <div class="ref-q-hint">W = P × ΔV (ingat konversi satuan: 1 kPa = 1000 Pa, 1 L = 0,001 m³)</div>
+          <div class="ref-answer-label">Penyelesaian</div>
+          <textarea class="ref-textarea" id="ref-ans-5" placeholder="Diketahui: P = 200 kPa = ... Pa, ΔV = ... − ... = ... L = ... m³ → W = ..."></textarea>
+          <div class="ref-print-val ref-print-answer" id="pv-ans-5"></div>
+        </div>
+
+        <div class="ref-card">
+          <div class="ref-q-num">Pertanyaan 6 <span class="ref-q-badge">Evaluasi Diri</span></div>
+          <div class="ref-q-text">Konsep termodinamika manakah yang masih terasa paling sulit? Strategi belajar apa yang akan kamu terapkan untuk memahami konsep tersebut lebih baik?</div>
+          <div class="ref-answer-label">Refleksi</div>
+          <textarea class="ref-textarea" id="ref-ans-6" placeholder="Konsep yang masih sulit bagi saya adalah..."></textarea>
+          <div class="ref-print-val ref-print-answer" id="pv-ans-6"></div>
+          <div class="ref-answer-label" style="margin-top:8px">Penilaian Pemahaman Diri</div>
+          <div class="rating-row">
+            <button class="rating-btn" onclick="setRating(this,1)" title="Belum paham">😕</button>
+            <button class="rating-btn" onclick="setRating(this,2)" title="Sedikit paham">🤔</button>
+            <button class="rating-btn" onclick="setRating(this,3)" title="Cukup paham">😊</button>
+            <button class="rating-btn" onclick="setRating(this,4)" title="Paham">😄</button>
+            <button class="rating-btn" onclick="setRating(this,5)" title="Sangat paham">🤩</button>
+          </div>
+        </div>
+      </div>
+      <div class="ref-footer no-print">
+        <div class="ref-footer-note"><strong>Tip:</strong> Isi semua jawaban sebelum mencetak. Dokumen PDF berisi data identitas, jawaban, dan tabel LKPD.</div>
+        <button class="ref-print-btn" onclick="doPrint()">🖨️ Cetak Laporan PDF</button>
+      </div>
+    </div>
+
+    <!-- ══ PENGEMBANG ══ -->
+    <div class="tab-panel" id="panel-pengembang">
+      <div class="dev-hero">
+        <div class="dev-hero-title" style="margin-bottom:4px">Lab Maya Proses Termodinamika</div>
+        <div class="dev-hero-sub">Media Pembelajaran Interaktif · Fisika SMA Fase F · Kurikulum Merdeka</div>
+        <div style="height:20px"></div>
+        <div class="dev-profile-wrap">
+          <div class="dev-photo-frame">
+            <div class="dev-photo-outer">
+              <div class="dev-photo-inner">
+                <img src="./Aset/img/profil-pengembang.jpg" />
+              </div>
+            </div>
+            <div class="dev-photo-badge">✨</div>
+          </div>
+          <div class="dev-info">
+            <div class="dev-info-name" style="font-size:14px">Desi Susanti, S.Pd., M.Pd.</div>
+            <div class="dev-info-role">Pengembang Media Pembelajaran · Guru Fisika SMA</div>
+            <div class="dev-info-stats">
+              <div class="dev-stat"><div class="dev-stat-val">4</div><div class="dev-stat-label">Proses</div></div>
+              <div class="dev-stat"><div class="dev-stat-val">2026</div><div class="dev-stat-label">Tahun</div></div>
+              <div class="dev-stat"><div class="dev-stat-val">F</div><div class="dev-stat-label">Fase</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="dev-badges" style="margin-top:16px">
+          <div class="dev-badge dev-badge-aqua">v1.0 · 2026</div>
+          <div class="dev-badge dev-badge-amber">Fase F </div>
+          <div class="dev-badge dev-badge-purple">Kurikulum Merdeka</div>
+        </div>
+      </div>
+
+      <div class="dev-grid">
+        <div class="dev-card">
+          <div class="dev-card-title">👨‍💻 Informasi Pengembang</div>
+          <div class="dev-field"><label>Nama Pengembang</label><span>Desi Susanti, S.Pd., M.Pd.</span></div>
+          <div class="dev-field"><label>Instansi / Sekolah</label><span>SMA Negeri 1 Sendawar</span></div>
+          <div class="dev-field"><label>Email Kontak</label><span class="hl">desisusanti82@guru.sma.belajar.id</span></div>
+          <div class="dev-field"><label>Tahun Pengembangan</label><span>2026</span></div>
+          <div class="dev-field"><label>Versi Lab Maya</label><span>1.0 — Edisi Interaktif</span></div>
+          <div class="dev-field"><label>Platform</label><span>Web Browser (HTML5 + Canvas API)</span></div>
+        </div>
+        <div class="dev-card">
+          <div class="dev-card-title">📌 Informasi Media</div>
+          <div class="dev-field"><label>Mata Pelajaran</label><span>Fisika</span></div>
+          <div class="dev-field"><label>Jenjang / Fase</label><span>SMA / Fase F </span></div>
+          <div class="dev-field"><label>Unit</label><span>Kalor dan Termodinamika</span></div>
+          <div class="dev-field"><label>Sub-Unit</label><span>Proses Termodinamika</span></div>
+          <div class="dev-field"><label>Alokasi Waktu</label><span>2 × 45 menit (1 pertemuan)</span></div>
+          <div class="dev-field"><label>Format</label><span>Fullscreen 16:9 · Lab Maya Interaktif</span></div>
+        </div>
+      </div>
+
+      <div class="cp-box">
+        <div class="cp-box-title">🎯 Capaian Pembelajaran & Tujuan (Kurikulum Merdeka)</div>
+        <div class="cp-item">CP: Murid mampu memahami konsep kalor dan termodinamika serta penerapannya untuk menganalisis dampak perubahan iklim.</div>
+        <div class="cp-item">TP 1: Mengidentifikasi dan membedakan karakteristik proses isotermal, isobarik, isokhorik, dan adiabatik berdasarkan besaran yang tetap (P, V, T, atau Q).</div>
+        <div class="cp-item">TP 2: Menganalisis diagram P-V untuk menentukan usaha yang dilakukan gas pada setiap jenis proses termodinamika.</div>
+        <div class="cp-item">TP 3: Menerapkan persamaan Hukum I Termodinamika (Q = ΔU + W) untuk menghitung kalor, usaha, dan perubahan energi dalam sistem gas ideal.</div>
+        <div class="cp-item">TP 4: Menghubungkan proses termodinamika dengan fenomena dan teknologi dalam kehidupan nyata (mesin diesel, refrigerator, kompresor).</div>
+      </div>
+
+      <div class="dev-card">
+        <div class="dev-card-title">📚 Daftar Referensi</div>
+        <div class="ref-list">
+          <div class="ref-item"><div class="ref-num-box">1</div><div class="ref-text"><strong>Serway, R.A. & Jewett, J.W.</strong> (2018). <em>Physics for Scientists and Engineers</em>, 10th Ed. Cengage Learning, Boston.</div></div>
+          <div class="ref-item"><div class="ref-num-box">2</div><div class="ref-text"><strong>Halliday, D., Resnick, R. & Walker, J.</strong> (2021). <em>Fundamentals of Physics</em>, 11th Ed. John Wiley & Sons, Hoboken.</div></div>
+          <div class="ref-item"><div class="ref-num-box">3</div><div class="ref-text"><strong>Young, H.D. & Freedman, R.A.</strong> (2020). <em>University Physics with Modern Physics</em>, 15th Ed. Pearson, New York.</div></div>
+          <div class="ref-item"><div class="ref-num-box">4</div><div class="ref-text"><strong>Kemdikbudristek.</strong> (2022). <em>Capaian Pembelajaran Fisika SMA Fase F — Kurikulum Merdeka</em>. Pusat Kurikulum, Jakarta.</div></div>
+          <div class="ref-item"><div class="ref-num-box">5</div><div class="ref-text"><strong>Tipler, P.A. & Llewellyn, R.A.</strong> (2020). <em>Modern Physics</em>, 7th Ed. W.H. Freeman, New York.</div></div>
+        </div>
+      </div>
+
+      <div style="text-align:center;padding:14px;font-size:11px;color:var(--muted)">
+        © 2026 Lab Maya Fisika · Dikembangkan untuk Pendidikan Indonesia · Hak Cipta Dilindungi
+      </div>
+    </div>
+
+  </div><!-- #content -->
+</div><!-- #app -->
+
+<div id="notif"></div>
+
+<script>
+// ═══════════════════ AUDIO ═══════════════════
+var AC = null;
+try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch(e){}
+function playBeep(freq, dur, vol, type) {
+  if(!AC) return;
+  try {
+    if(AC.state==='suspended') AC.resume();
+    var o=AC.createOscillator(), g=AC.createGain();
+    o.connect(g); g.connect(AC.destination);
+    o.type=type||'sine'; o.frequency.value=freq||440;
+    g.gain.setValueAtTime(vol||0.08, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, AC.currentTime+(dur||0.2));
+    o.start(); o.stop(AC.currentTime+(dur||0.2));
+  } catch(e){}
+}
+function playClick() { playBeep(700,0.07,0.06,'square'); }
+function playSuccess() { [523,659,784,1047].forEach(function(f,i){ setTimeout(function(){ playBeep(f,0.12,0.07,'sine'); },i*80); }); }
+function playReset() { [400,300,200].forEach(function(f,i){ setTimeout(function(){ playBeep(f,0.1,0.06,'sawtooth'); },i*60); }); }
+
+// ═══════════════════ SPLASH ═══════════════════
+var LOAD_STEPS = [
+  {label:'Memuat font & aset…',pct:15},
+  {label:'Menginisialisasi mesin fisika…',pct:32},
+  {label:'Menyiapkan simulator termodinamika…',pct:54},
+  {label:'Memuat data gas ideal…',pct:71},
+  {label:'Mengkonfigurasi audio & grafik…',pct:88},
+  {label:'Siap!',pct:100},
+];
+function initParticles() {
+  var c=document.getElementById('splashParticles');
+  for(var i=0;i<18;i++){
+    var p=document.createElement('div'); p.className='sp';
+    p.style.left=Math.random()*100+'%';
+    p.style.width=p.style.height=(3+Math.random()*6)+'px';
+    p.style.animationDuration=(4+Math.random()*6)+'s';
+    p.style.animationDelay=(-Math.random()*8)+'s';
+    p.style.opacity=(0.3+Math.random()*0.5);
+    p.style.background=['rgba(0,200,255,0.7)','rgba(255,255,255,0.5)','rgba(0,255,136,0.5)'][Math.floor(Math.random()*3)];
+    c.appendChild(p);
+  }
+}
+function runLoadSequence() {
+  var fill=document.getElementById('splashFill');
+  var label=document.getElementById('splashLabel');
+  var pct=document.getElementById('splashPct');
+  var btn=document.getElementById('btnMulai');
+  var step=0;
+  function next(){
+    if(step>=LOAD_STEPS.length) return;
+    var s=LOAD_STEPS[step++];
+    fill.style.width=s.pct+'%'; label.textContent=s.label; pct.textContent=s.pct+'%';
+    if(s.pct===100){
+      playBeep(880,0.35,0.18,'sine'); setTimeout(function(){ playBeep(1100,0.35,0.18,'sine'); },150); setTimeout(function(){ playBeep(1320,0.35,0.18,'sine'); },300);
+      setTimeout(function(){
+        label.textContent='LABORATORIUM SIAP ✓'; btn.style.display='block';
+        btn.animate([{boxShadow:'0 8px 30px rgba(0,0,0,0.3),0 0 20px rgba(0,212,255,0.4)'},{boxShadow:'0 8px 30px rgba(0,0,0,0.3),0 0 40px rgba(0,212,255,0.8)'},{boxShadow:'0 8px 30px rgba(0,0,0,0.3),0 0 20px rgba(0,212,255,0.4)'}],{duration:1800,iterations:Infinity});
+      },300); return;
+    }
+    setTimeout(next,280+Math.random()*250);
+  }
+  setTimeout(next,600);
+}
+function enterLab() {
+  if(AC&&AC.state==='suspended') AC.resume();
+  [660,880,1100,1320,1760].forEach(function(f,i){ setTimeout(function(){ playBeep(f,0.15,0.12,'sine'); },i*60); });
+  var s=document.getElementById('splash'); s.classList.add('hiding');
+  setTimeout(function(){
+    s.style.display='none';
+    // Aktifkan tab panduan (default) — canvas belum perlu, tapi siapkan ukurannya
+    // Pre-size canvas meski panel aktivitas belum terlihat
+    setTimeout(function(){ resizeCanvases(); updateCalc(); drawAll(); },100);
+  },650);
+}
+
+// ═══════════════════ TAB & SECTION SWITCHING ═══════════════════
+function switchTab(name) {
+  playClick();
+  document.querySelectorAll('.tab-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
+  document.getElementById('tab-'+name).classList.add('active');
+  document.getElementById('panel-'+name).classList.add('active');
+  if(name==='aktivitas'){ setTimeout(function(){ resizeCanvases(); updateCalc(); drawAll(); },120); }
+}
+function showSection(s) {
+  playClick();
+  document.querySelectorAll('.panduan-section').forEach(function(x){ x.classList.remove('active'); });
+  document.querySelectorAll('.sidebar-item').forEach(function(x){ x.classList.remove('active'); });
+  document.getElementById('sec-'+s).classList.add('active');
+  document.getElementById('sid-'+s).classList.add('active');
+  var m=document.querySelector('.panduan-main'); if(m) m.scrollTop=0;
+}
+function switchView(v,btn) {
+  playClick();
+  document.querySelectorAll('.view-tab').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  document.getElementById('view-pv').style.display = v==='pv'?'flex':'none';
+  document.getElementById('view-tv').style.display = v==='tv'?'flex':'none';
+  // Piston selalu tampil di kanan, tidak ditoggle
+  resizeCanvases(); drawAll();
+}
+function toggleCtrl() {
+  playClick();
+  var p=document.getElementById('simCtrlPanel');
+  var btn=document.getElementById('ctrl-collapse-btn');
+  p.classList.toggle('collapsed');
+  btn.textContent = p.classList.contains('collapsed') ? '▶' : '◀';
+  setTimeout(function(){ resizeCanvases(); drawAll(); },320);
+}
+
+// ═══════════════════ SIMULATION STATE ═══════════════════
+var currentProcess = 'isotermal';
+var animProg = 0, animRunning = false, animPaused = false, animFrame = null;
+var processColors = { isotermal:'#FF6B35', isobarik:'#00FF88', isokhorik:'#00D4FF', adiabatik:'#C084FC' };
+var processInfos = {
+  isotermal: { title:'PROSES AKTIF: ISOTERMAL', desc:'T = konstan → PV = P₀V₀ (Hukum Boyle)', col:'rgba(255,107,53,0.4)', bg:'rgba(255,107,53,0.08)' },
+  isobarik:  { title:'PROSES AKTIF: ISOBARIK',  desc:'P = konstan → V/T = konstan (Hukum Charles)', col:'rgba(0,255,136,0.4)', bg:'rgba(0,255,136,0.08)' },
+  isokhorik: { title:'PROSES AKTIF: ISOKHORIK', desc:'V = konstan → P/T = konstan (Hukum Gay-Lussac)', col:'rgba(0,212,255,0.4)', bg:'rgba(0,212,255,0.08)' },
+  adiabatik: { title:'PROSES AKTIF: ADIABATIK', desc:'Q = 0 → ΔU = −W (tanpa pertukaran kalor)', col:'rgba(192,132,252,0.4)', bg:'rgba(192,132,252,0.08)' },
+};
+
+function setProcess(p) {
+  playClick();
+  currentProcess = p;
+  var procMap = { isotermal:'iso', isobarik:'isobar', isokhorik:'isokhor', adiabatik:'adiabat' };
+  var classMap = { isotermal:'active-iso', isobarik:'active-isobar', isokhorik:'active-isokhor', adiabatik:'active-adiabat' };
+  document.querySelectorAll('.proc-btn').forEach(function(b){ b.className='proc-btn'; });
+  document.getElementById('pb-'+procMap[p]).className='proc-btn '+classMap[p];
+  var inf=processInfos[p];
+  var box=document.getElementById('proses-info-box');
+  box.style.borderColor=inf.col; box.style.background=inf.bg;
+  box.querySelector('.pib-title').textContent=inf.title;
+  box.querySelector('.pib-title').style.color=processColors[p];
+  box.querySelector('.pib-desc').textContent=inf.desc;
+  animProg=0; animRunning=false; animPaused=false;
+  if(animFrame) cancelAnimationFrame(animFrame);
+  updateCalc(); drawAll();
+}
+
+function getParams() {
+  var R=8.314;
+  // Parameter fisika tetap: n=2 mol, T₀=300 K, V₀=1 L (STP-like, konsisten)
+  var n=2, T0=300, V0=1.0;
+  var fak=parseInt(document.getElementById('sl-f').value)/10;
+  var gasType=document.getElementById('sel-gas').value;
+  var Cv = gasType==='mono' ? 1.5*R : 2.5*R;
+  var gamma = gasType==='mono' ? 5/3 : 7/5;
+  // P dihitung otomatis PV=nRT (kPa·L=J)
+  var P0=n*R*T0/V0;
+  document.getElementById('cv-f').textContent=fak.toFixed(1)+'×';
+  var lblFak=document.getElementById('lbl-fak');
+  if(lblFak) lblFak.textContent = currentProcess==='isokhorik' ? 'Faktor Tekanan (P₂/P₁)' : 'Faktor Ekspansi (V₂/V₁)';
+  return {P0:P0,V0:V0,T0:T0,n:n,fak:fak,Cv:Cv,gamma:gamma,gasType:gasType};
+}
+function calcProcess(params) {
+  var P0=params.P0,V0=params.V0,T0=params.T0,n=params.n,fak=params.fak;
+  var Cv=params.Cv, g=params.gamma;
+  var W=0,dU=0,Q=0,T2=T0,P2=P0,V2=V0;
+  if(currentProcess==='isotermal') {
+    V2=V0*fak; P2=P0/fak; T2=T0;
+    W=P0*V0*Math.log(fak);
+    dU=0; Q=W;
+  } else if(currentProcess==='isobarik') {
+    P2=P0; V2=V0*fak; T2=T0*fak;
+    W=P0*(V2-V0);
+    dU=n*Cv*(T2-T0); Q=dU+W;
+  } else if(currentProcess==='isokhorik') {
+    V2=V0; P2=P0*fak; T2=T0*fak;
+    W=0; dU=n*Cv*(T2-T0); Q=dU;
+  } else {
+    V2=V0*fak; P2=P0*Math.pow(V0/V2,g); T2=T0*Math.pow(V0/V2,g-1);
+    W=(P0*V0 - P2*V2)/(g-1);
+    dU=-W; Q=0;
+  }
+  return {W:W,dU:dU,Q:Q,T2:T2,P2:P2,V2:V2};
+}
+function updateCalc() {
+  var params=getParams(), res=calcProcess(params);
+  document.getElementById('dv-w').textContent=Math.round(res.W)+' J';
+  document.getElementById('dv-du').textContent=Math.round(res.dU)+' J';
+  document.getElementById('dv-q').textContent=Math.round(res.Q)+' J';
+  document.getElementById('dv-t2').textContent=Math.round(res.T2)+' K';
+  document.getElementById('dv-v2').textContent=res.V2.toFixed(2)+' L';
+}
+function onSlider() { updateCalc(); drawAll(); }
+
+function runSim() {
+  if(AC&&AC.state==='suspended') AC.resume();
+  playSuccess();
+  animProg=0; animRunning=true; animPaused=false;
+  showNotif('▶ Simulasi berjalan!');
+  (function loop(){
+    if(!animRunning||animPaused) return;
+    animProg+=0.012;
+    if(animProg>=1){ animProg=1; animRunning=false; }
+    drawAll();
+    if(animProg<1) animFrame=requestAnimationFrame(loop);
+  })();
+}
+function pauseSim() {
+  playClick();
+  animPaused=!animPaused;
+  if(!animPaused&&animRunning) runSim();
+  showNotif(animPaused?'⏸ Dijeda':'▶ Dilanjutkan');
+}
+function resetSim() {
+  playReset();
+  animProg=0; animRunning=false; animPaused=false;
+  if(animFrame) cancelAnimationFrame(animFrame);
+
+  document.getElementById('sl-f').value=20;
+  setProcess('isotermal');
+  showNotif('🔄 Reset berhasil');
+}
+function saveData() {
+  playSuccess();
+  var params=getParams(),res=calcProcess(params);
+  var pMap={isotermal:'iso',isobarik:'isobar',isokhorik:'isokhor',adiabatik:'adiabat'};
+  var k=pMap[currentProcess];
+  document.getElementById('td-'+k+'-p').value=params.P0.toFixed(1);
+  document.getElementById('td-'+k+'-v').value=params.V0.toFixed(1);
+  document.getElementById('td-'+k+'-t').value=params.T0;
+  document.getElementById('td-'+k+'-w').value=Math.round(res.W);
+  document.getElementById('td-'+k+'-du').value=Math.round(res.dU);
+  showNotif('💾 Data '+currentProcess+' tercatat!');
+  syncPrintTable();
+}
+function clearData() {
+  playClick();
+  var ids=['iso','isobar','isokhor','adiabat'];
+  var cols=['p','v','t','w','du'];
+  ids.forEach(function(k){ cols.forEach(function(c){
+    var el=document.getElementById('td-'+k+'-'+c); if(el) el.value='';
+  }); });
+  showNotif('🗑️ Tabel data berhasil dihapus!');
+  syncPrintTable();
+}
+
+// ═══════════════════ CANVAS ═══════════════════
+function resizeCanvases() {
+  function fitOne(wrapperId, cvId) {
+    var wrap=document.getElementById(wrapperId); if(!wrap) return;
+    var cv=document.getElementById(cvId); if(!cv) return;
+    var W=wrap.offsetWidth-4, H=wrap.offsetHeight-24;
+    if(W>50&&H>50){ cv.width=W; cv.height=H; }
+  }
+  fitOne('view-pv','cvPV');
+  fitOne('view-tv','cvTV');
+  fitOne('view-piston','cvPiston');
+}
+
+function drawAll() { drawPV(); drawTV(); drawPiston(); }
+
+function mkCanvas(id) {
+  var cv=document.getElementById(id); if(!cv) return null;
+  var ctx=cv.getContext('2d'); if(!ctx) return null;
+  return {cv:cv,ctx:ctx,W:cv.width,H:cv.height};
+}
+
+function drawPV() {
+  var c=mkCanvas('cvPV'); if(!c) return;
+  var ctx=c.ctx,W=c.W,H=c.H;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#060D1A'; ctx.fillRect(0,0,W,H);
+  var params=getParams(),res=calcProcess(params);
+  var col=processColors[currentProcess];
+  var pad=50,pw=W-pad*2,ph=H-pad*2;
+  var gamma=params.gamma;
+
+  var P0=params.P0,V0=params.V0,fak=params.fak;
+  var Vmin=V0*0.5,Vmax=V0*fak*1.25;
+  var P2=res.P2;
+  var Pmax=Math.max(P0,P2)*1.4,Pmin=Math.min(P0,P2)*0.5; Pmin=Math.max(Pmin,1);
+
+  function tx(v){ return pad+(v-Vmin)/(Vmax-Vmin)*pw; }
+  function ty(p){ return H-pad-(p-Pmin)/(Pmax-Pmin)*ph; }
+
+  // Grid
+  ctx.strokeStyle='rgba(0,212,255,0.07)'; ctx.lineWidth=0.5;
+  for(var i=1;i<5;i++){
+    ctx.beginPath(); ctx.moveTo(pad+i*pw/5,pad); ctx.lineTo(pad+i*pw/5,H-pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad,H-pad-i*ph/5); ctx.lineTo(W-pad,H-pad-i*ph/5); ctx.stroke();
+  }
+
+  // Axes
+  ctx.strokeStyle='rgba(0,212,255,0.4)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke();
+
+  // Axis labels
+  ctx.fillStyle='rgba(180,210,235,0.85)'; ctx.font='500 11px Inter,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('Volume V (L)',W/2,H-8);
+  ctx.save(); ctx.translate(13,H/2); ctx.rotate(-Math.PI/2); ctx.fillText('Tekanan P (kPa)',0,0); ctx.restore();
+
+  // Tick values
+  ctx.font='500 10px Inter,sans-serif'; ctx.fillStyle='rgba(180,210,235,0.9)';
+  ctx.textAlign='right';
+  for(var i=0;i<=4;i++){
+    var pv=Pmin+(Pmax-Pmin)*i/4;
+    ctx.fillText(Math.round(pv),pad-4,ty(pv)+3);
+  }
+  ctx.textAlign='center';
+  for(var i=0;i<=4;i++){
+    var vv=Vmin+(Vmax-Vmin)*i/4;
+    ctx.fillText(vv.toFixed(1),tx(vv),H-pad+14);
+  }
+
+  // Curve
+  var t=Math.min(animProg,1), steps=120, drawn=Math.max(2,Math.round(t*steps));
+  ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.lineCap='round';
+  var pts=[];
+  for(var i=0;i<=steps;i++){
+    var s=i/steps, v,p;
+    if(currentProcess==='isotermal'){ v=V0+s*(V0*fak-V0); p=P0*V0/v; }
+    else if(currentProcess==='isobarik'){ v=V0+s*(V0*fak-V0); p=P0; }
+    else if(currentProcess==='isokhorik'){ v=V0; p=P0+s*(P0*fak-P0); }
+    else { v=V0+s*(V0*fak-V0); p=P0*Math.pow(V0/v,gamma); }
+    pts.push({x:tx(v),y:ty(p)});
+  }
+  for(var i=0;i<=drawn;i++){ if(i===0) ctx.moveTo(pts[i].x,pts[i].y); else ctx.lineTo(pts[i].x,pts[i].y); }
+  ctx.stroke();
+
+  // Shaded area under curve (usaha)
+  if(t>0.05 && currentProcess!=='isokhorik') {
+    ctx.beginPath();
+    for(var i=0;i<=drawn;i++){ if(i===0) ctx.moveTo(pts[i].x,pts[i].y); else ctx.lineTo(pts[i].x,pts[i].y); }
+    ctx.lineTo(pts[drawn].x, H-pad); ctx.lineTo(pts[0].x,H-pad); ctx.closePath();
+    ctx.fillStyle=col.replace('rgb','rgba').replace(')',',0.08)');
+    ctx.fillStyle='rgba('+hexToRgb(col)+',0.08)'; ctx.fill();
+  }
+
+  // Points
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(tx(V0),ty(P0),5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.7)'; ctx.font='10px Inter,sans-serif'; ctx.textAlign='left';
+  ctx.fillText('(V₀,P₀)',tx(V0)+8,ty(P0)+4);
+  if(t>=0.99){
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(tx(res.V2),ty(res.P2),5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=col; ctx.fillText('(V₂,P₂)',tx(res.V2)+8,ty(res.P2)+4);
+  }
+
+  // Process label
+  ctx.font='600 11px Inter,sans-serif'; ctx.fillStyle=col; ctx.textAlign='right';
+  ctx.fillText(currentProcess.toUpperCase(),W-pad,pad+18);
+}
+
+function hexToRgb(hex){
+  if(hex[0]==='#'){ var r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16); return r+','+g+','+b; }
+  return '255,255,255';
+}
+
+function drawTV() {
+  var c=mkCanvas('cvTV'); if(!c) return;
+  var ctx=c.ctx,W=c.W,H=c.H;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#060D1A'; ctx.fillRect(0,0,W,H);
+  var params=getParams(),res=calcProcess(params);
+  var col=processColors[currentProcess];
+  var pad=50,pw=W-pad*2,ph=H-pad*2;
+  var gamma=params.gamma,P0=params.P0,V0=params.V0,T0=params.T0,fak=params.fak,T2=res.T2;
+
+  var Vmin=V0*0.5,Vmax=V0*fak*1.25;
+  var Tmin=Math.min(T0,T2)*0.7,Tmax=Math.max(T0,T2)*1.35;
+  function tx(v){ return pad+(v-Vmin)/(Vmax-Vmin)*pw; }
+  function ty(t){ return H-pad-(t-Tmin)/(Tmax-Tmin)*ph; }
+
+  ctx.strokeStyle='rgba(0,212,255,0.07)'; ctx.lineWidth=0.5;
+  for(var i=1;i<5;i++){
+    ctx.beginPath(); ctx.moveTo(pad+i*pw/5,pad); ctx.lineTo(pad+i*pw/5,H-pad); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(pad,H-pad-i*ph/5); ctx.lineTo(W-pad,H-pad-i*ph/5); ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(0,212,255,0.4)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(pad,pad); ctx.lineTo(pad,H-pad); ctx.lineTo(W-pad,H-pad); ctx.stroke();
+
+  ctx.fillStyle='rgba(180,210,235,0.85)'; ctx.font='500 11px Inter,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('Volume V (L)',W/2,H-8);
+  ctx.save(); ctx.translate(13,H/2); ctx.rotate(-Math.PI/2); ctx.fillText('Suhu T (K)',0,0); ctx.restore();
+
+  var t=Math.min(animProg,1), steps=120, drawn=Math.max(2,Math.round(t*steps));
+  ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=2.5; ctx.lineCap='round';
+  for(var i=0;i<=drawn;i++){
+    var s=i/steps, v,temp;
+    if(currentProcess==='isotermal'){ v=V0+s*(V0*fak-V0); temp=T0; }
+    else if(currentProcess==='isobarik'){ v=V0+s*(V0*fak-V0); temp=T0*(v/V0); }
+    else if(currentProcess==='isokhorik'){ v=V0; temp=T0+s*(T2-T0); }
+    else { v=V0+s*(V0*fak-V0); temp=T0*Math.pow(V0/v,gamma-1); }
+    if(i===0) ctx.moveTo(tx(v),ty(temp)); else ctx.lineTo(tx(v),ty(temp));
+  }
+  ctx.stroke();
+
+  ctx.fillStyle=col; ctx.beginPath(); ctx.arc(tx(V0),ty(T0),5,0,Math.PI*2); ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,0.7)'; ctx.font='10px Inter,sans-serif'; ctx.textAlign='left';
+  ctx.fillText('T₀='+T0+'K',tx(V0)+8,ty(T0)+4);
+  if(t>=0.99){
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(tx(res.V2),ty(T2),5,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle=col; ctx.fillText('T₂='+Math.round(T2)+'K',tx(res.V2)+8,ty(T2)+4);
+  }
+}
+
+function drawPiston() {
+  var c=mkCanvas('cvPiston'); if(!c) return;
+  var ctx=c.ctx,W=c.W,H=c.H;
+  ctx.clearRect(0,0,W,H); ctx.fillStyle='#060D1A'; ctx.fillRect(0,0,W,H);
+  var params=getParams(),res=calcProcess(params);
+  var col=processColors[currentProcess];
+  var t=Math.min(animProg,1);
+  var gamma=params.gamma;
+
+  var V0=params.V0,V2=res.V2,T0=params.T0,T2=res.T2,P0=params.P0,P2=res.P2;
+  var Vcur=V0+t*(V2-V0);
+  var Tcur=T0+t*(T2-T0);
+  var Pcur=P0+t*(P2-P0);
+
+  var cx=W/2,cylW=Math.min(W*0.35,160);
+  var maxH=H*0.6,baseH=maxH*0.45;
+  var fillH=baseH*(Vcur/V0);
+  fillH=Math.min(maxH*0.92,Math.max(maxH*0.1,fillH));
+  var bottom=H*0.78,top=bottom-maxH;
+  var left=cx-cylW/2,right=cx+cylW/2;
+
+  // Temperature color
+  var tr=Math.min(1,Math.max(0,(Tcur-150)/650));
+  var gr=Math.round(60+tr*180),gg=Math.round(100-tr*80),gb=Math.round(220-tr*180);
+
+  // Gas fill
+  ctx.fillStyle='rgba('+gr+','+gg+','+gb+',0.18)';
+  ctx.fillRect(left+2,bottom-fillH,cylW-4,fillH-2);
+
+  // Gas molecules
+  for(var i=0;i<16;i++){
+    var seed=i*89.3+7;
+    var mx=left+10+((Math.sin(seed+t*4+animProg*3)*0.5+0.5)*(cylW-20));
+    var my=bottom-5-((Math.abs(Math.cos(seed*1.6+t*3))*0.85+0.05)*(fillH-10));
+    var spd=1+tr*1.5; var jitter=Math.sin(Date.now()/200+seed)*spd;
+    ctx.fillStyle='rgba('+gr+','+gg+','+gb+',0.9)';
+    ctx.beginPath(); ctx.arc(mx+jitter,my,2.2,0,Math.PI*2); ctx.fill();
+  }
+
+  // Cylinder walls
+  ctx.strokeStyle='rgba(0,212,255,0.5)'; ctx.lineWidth=2.5;
+  ctx.beginPath(); ctx.moveTo(left,top); ctx.lineTo(left,bottom); ctx.moveTo(right,top); ctx.lineTo(right,bottom); ctx.moveTo(left,bottom); ctx.lineTo(right,bottom); ctx.stroke();
+  // Side gradient lines
+  ctx.strokeStyle='rgba(0,212,255,0.15)'; ctx.lineWidth=0.5;
+  for(var i=1;i<4;i++){
+    ctx.beginPath(); ctx.moveTo(left+i*cylW/4,bottom-fillH); ctx.lineTo(left+i*cylW/4,bottom); ctx.stroke();
+  }
+
+  // Piston
+  var pistonY=bottom-fillH;
+  var pg=ctx.createLinearGradient(left,0,right,0);
+  pg.addColorStop(0,'rgba(50,90,160,0.9)'); pg.addColorStop(0.5,'rgba(100,160,230,0.95)'); pg.addColorStop(1,'rgba(50,90,160,0.9)');
+  ctx.fillStyle=pg; ctx.strokeStyle='rgba(0,212,255,0.6)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.rect(left+3,pistonY-14,cylW-6,14); ctx.fill(); ctx.stroke();
+
+  // Piston rod
+  ctx.strokeStyle='rgba(150,190,220,0.7)'; ctx.lineWidth=5; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(cx,pistonY-14); ctx.lineTo(cx,top-16); ctx.stroke(); ctx.lineCap='butt';
+
+  // Arrow indicating direction
+  var dir = V2>V0?1:-1;
+  ctx.strokeStyle=col; ctx.lineWidth=2;
+  var arrowX=right+20, arrowY1=pistonY, arrowY2=pistonY-dir*30;
+  ctx.beginPath(); ctx.moveTo(arrowX,arrowY1); ctx.lineTo(arrowX,arrowY2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(arrowX-6,arrowY2+dir*8); ctx.lineTo(arrowX,arrowY2); ctx.lineTo(arrowX+6,arrowY2+dir*8); ctx.stroke();
+
+  // Labels
+  ctx.fillStyle='rgba(200,216,238,0.8)'; ctx.font='600 10px Inter,sans-serif'; ctx.textAlign='center';
+  ctx.fillText('PISTON',cx,pistonY-18);
+  ctx.font='500 9px Inter,sans-serif'; ctx.fillStyle='rgba(107,143,173,0.7)';
+  ctx.fillText(currentProcess.toUpperCase(),cx,top-22);
+
+  // Data readout
+  var rdY=bottom+22,rdX=cx;
+  ctx.font='600 12px Inter,sans-serif'; ctx.fillStyle=col; ctx.textAlign='center';
+  ctx.fillText('P='+Math.round(Pcur)+' kPa',rdX-70,rdY);
+  ctx.fillText('V='+Vcur.toFixed(2)+' L',rdX+70,rdY);
+  ctx.font='11px Inter,sans-serif'; ctx.fillStyle='rgba(200,216,238,0.7)';
+  ctx.fillText('T = '+Math.round(Tcur)+' K  ·  n = '+params.n+' mol',rdX,rdY+20);
+
+  // Q indicator
+  if(currentProcess==='adiabatik'){
+    ctx.fillStyle='rgba(192,132,252,0.85)'; ctx.font='10px Inter,sans-serif';
+    ctx.fillText('Q = 0  (tidak ada aliran kalor)',rdX,top+18);
+  } else {
+    var Qcur=res.Q*t;
+    ctx.fillStyle=Qcur>=0?'rgba(255,107,53,0.85)':'rgba(0,212,255,0.85)'; ctx.font='10px Inter,sans-serif';
+    ctx.fillText('Q = '+Math.round(Qcur)+' J '+(Qcur>=0?'(masuk →)':'(← keluar)'),rdX,top+18);
+  }
+}
+
+// ═══════════════════ UI HELPERS ═══════════════════
+function setRating(btn,val){
+  playClick();
+  document.querySelectorAll('.rating-btn').forEach(function(b){ b.classList.remove('selected'); });
+  btn.classList.add('selected');
+}
+function showNotif(msg){
+  var el=document.getElementById('notif'); el.textContent=msg; el.classList.add('show');
+  setTimeout(function(){ el.classList.remove('show'); },2200);
+}
+function syncPrintTable() {
+  var map=['iso','isobar','isokhor','adiabat'];
+  var cols=['p','v','t','w','du'];
+  map.forEach(function(k){ cols.forEach(function(c){
+    var src=document.getElementById('td-'+k+'-'+c);
+    var dst=document.getElementById('pt-'+k+'-'+c);
+    if(src&&dst) dst.textContent = src.value.trim()!=='' ? src.value : '—';
+  }); });
+}
+function doPrint(){
+  playClick();
+  syncPrintTable();
+
+  // Sync input identitas
+  ['nama','kelas','absen','tgl'].forEach(function(k){
+    var src = document.getElementById('ref-'+k);
+    var dst = document.getElementById('pv-'+k);
+    if(src && dst) dst.textContent = src.value.trim() !== '' ? src.value : '—';
+  });
+
+  // Sync jawaban textarea (pertanyaan 1–6)
+  for(var i=1;i<=6;i++){
+    var src = document.getElementById('ref-ans-'+i);
+    var dst = document.getElementById('pv-ans-'+i);
+    if(src && dst) dst.textContent = src.value.trim() !== '' ? src.value : '(belum diisi)';
+  }
+
+  // Pastikan panel refleksi aktif agar layout cetak benar
+  var reflBtn=document.querySelector('[onclick*="refleksi"]');
+  if(reflBtn && !document.getElementById('panel-refleksi').classList.contains('active-panel')) {
+    reflBtn.click();
+  }
+  setTimeout(function(){ window.print(); }, 150);
+}
+
+// ═══════════════════ RESIZE ═══════════════════
+window.addEventListener('resize', function(){ resizeCanvases(); drawAll(); });
+
+// ═══════════════════ INIT ═══════════════════
+window.addEventListener('load', function(){
+  initParticles();
+  // Splash audio
+  try {
+    if(AC&&AC.state==='suspended') AC.resume();
+    var notes=[220,330,440,550,660,880];
+    notes.forEach(function(freq,i){ setTimeout(function(){ playBeep(freq,0.4,0.15,'sine'); },i*120); });
+  } catch(e){}
+  runLoadSequence();
+});
+</script>
+</body>
+</html>
